@@ -103,6 +103,42 @@ def fetch_ads(gid, max_ads):
     return total, ads
 
 
+def fetch_replacements(known):
+    """Många annonser är märkta med en yrkesbenämning som taxonomin sedan har ersatt (en dryg fjärdedel i november 2026,
+    en tredjedel efter taxonomins ändring 1 december). Ger {gammalt id: nytt id} för de ersatta benämningar som har
+    exakt en efterträdare bland dagens yrken, även i flera led. En benämning som delats upp på flera (Specialistläkare)
+    går inte att föra över och lämnas."""
+    d = gql('{ concepts(type: "occupation-name", include_deprecated: true) { id deprecated replaced_by { id } } }')
+    nxt = {c["id"]: [r["id"] for r in c.get("replaced_by") or []] for c in d["concepts"] if c.get("deprecated")}
+    out = {}
+    for old in nxt:
+        cur, seen = old, set()
+        while cur not in known and len(nxt.get(cur, [])) == 1 and cur not in seen:
+            seen.add(cur); cur = nxt[cur][0]
+        if cur in known: out[old] = cur
+    return out
+
+
+def reassign(raw, repl):
+    """För över annonser med ersatt yrkesbenämning till efterträdaren (och dess yrkesgrupp), och räknar om antalen.
+    Ursprungligt id sparas i occupationIdOrig. Returnerar antalet flyttade annonser."""
+    group_of = {o["id"]: o["groupId"] for o in raw["occupations"]}
+    moved = 0
+    for ad in raw["ads"]:
+        new = repl.get(ad.get("occupationId"))
+        if new:
+            ad["occupationIdOrig"], ad["occupationId"], ad["groupId"] = ad["occupationId"], new, group_of[new]
+            moved += 1
+    per_occ, per_group = {}, {}
+    for ad in raw["ads"]:
+        per_group[ad["groupId"]] = per_group.get(ad["groupId"], 0) + 1
+        if ad.get("occupationId"): per_occ[ad["occupationId"]] = per_occ.get(ad["occupationId"], 0) + 1
+    for o in raw["occupations"]: o["adCount"] = per_occ.get(o["id"], 0)
+    for g in raw["groups"]: g["adsAnalyzed"] = per_group.get(g["id"], 0)
+    raw["reassigned"] = moved
+    return moved
+
+
 def latest_version(repo, path, pattern):
     """Datamängderna ges ut per taxonomiversion (t27, t28 ...). Ger namnet med högst nummer."""
     import re
@@ -197,6 +233,12 @@ def fetch_raw():
                 o["adCount"] = per_occ.get(o["id"], 0)
         if i % 25 == 0 or i == len(groups):
             print(f"• {i}/{len(groups)} yrkesgrupper, {len(raw['ads'])} annonser", flush=True)
+
+    try:
+        moved = reassign(raw, fetch_replacements({o["id"] for o in occupations}))
+        print(f"• {moved} annonser med ersatt yrkesbenämning fördes över till efterträdaren")
+    except Exception as e:  # utan uppslaget räknas de annonserna bara till yrkesgruppen, som förut
+        print("⚠ Kunde inte hämta ersatta yrkesbenämningar:", str(e)[:200])
 
     print("• Hämtar Yrkesbarometern …")
     ssyks = {str(g["ssyk"]) for g in groups}

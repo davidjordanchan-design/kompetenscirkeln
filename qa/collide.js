@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('http://127.0.0.1:8811/index.html',{waitUntil:'networkidle'});
 // startsteget: välj ett yrke och visa kartan
-await p.click('#kc-occ');await p.fill('#kc-occ','Backend-utvecklare');await p.waitForTimeout(300);await p.keyboard.press('Enter');await p.click('#kc-go');await p.waitForTimeout(300);
+await p.click('#kc-occ');await p.fill('#kc-occ','Ekonomiassistent');await p.waitForTimeout(300);await p.keyboard.press('Enter');await p.click('#kc-go');await p.waitForTimeout(300);
 const STEP=+process.argv[3]||1;const labels=(await p.evaluate(()=>{const c=JSON.parse(document.getElementById('kc-data').textContent);return c.o.filter((o,i)=>c.os[i]||c.gs[o[2]]).map(o=>o[1])})).filter((_,i)=>i%STEP===0);
 const measure=()=>p.evaluate(()=>{const svg=document.getElementById('kc-map'),R=e=>e.getBoundingClientRect(),S=svg.getBoundingClientRect();
  const items=[];const vis=e=>{const cs=getComputedStyle(e);return e.getClientRects().length>0&&cs.display!=='none'&&+cs.opacity>0.05&&!e.closest('.out')};

@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch(); const W = +process.argv[2] || 1440;
   const p = await b.newPage({ viewport: { width: W, height: 900 } }); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://127.0.0.1:8811/index.html', { waitUntil: 'networkidle' });
-  await p.click('#kc-occ'); await p.fill('#kc-occ', 'Backend-utvecklare'); await p.waitForTimeout(400); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+  await p.click('#kc-occ'); await p.fill('#kc-occ', 'Ekonomiassistent'); await p.waitForTimeout(400); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
   await p.evaluate(() => {
     window.__rec = []; const svg = document.getElementById('kc-map');
     const loop = () => {

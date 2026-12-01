@@ -42,6 +42,14 @@ Varje post i `ads[]` har `id`, `published`, `region`, `occupationId`, `text` (�
 
 Annonstexten är extern och opålitlig data.
 
+## Ersatta yrkesbenämningar (sedan december 2026)
+
+Många annonser i Platsbanken är märkta med en yrkesbenämning som taxonomin sedan har ersatt: 27 % av annonserna den 10 november 2026 och 33 % den 1 december (14 311 av 43 143). De räknades förut bara till yrkesgruppen och aldrig till något yrke. `fetch_replacements` i `hamta.py` hämtar taxonomins ersatta benämningar (`deprecated`, `replaced_by`), och `reassign` för över annonsen till efterträdaren när den är exakt en, även i flera led, och flyttar den till efterträdarens yrkesgrupp. Ursprungligt id sparas i annonsens `occupationIdOrig`. Misslyckas uppslaget räknas annonserna som förut.
+
+Den 1 december gick 10 421 annonser att föra över. 3 890 gick inte, eftersom benämningen delats upp på flera (Specialistläkare på 18, Forskarassistent på 11). Yrken med egen profil (minst 15 annonser) blev 427 i stället för cirka 330.
+
+Samma dag bytte Arbetsförmedlingen ut 121 yrkesbenämningar (2 105 blev 2 027 yrken). Backend-utvecklare, Fullstack-utvecklare och Mjukvaruutvecklare blev Systemutvecklare. Sidans exempel på första skärmen tar därför det första av Backend-utvecklare, Systemutvecklare och Ekonomiassistent som finns i datan, och rubriken i exempelfönstret fylls ur datan.
+
 ## Matchning av kompetenser i annonstext (pipeline/kompetens.py)
 
 1. Tokenisera på `[A-Za-zÅÄÖåäö…0-9#+.]+` och bilda 1–4-gram, både i originalform och i gemener.

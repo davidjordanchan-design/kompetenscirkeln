@@ -61,6 +61,18 @@ class Matchning(unittest.TestCase):
         self.assertEqual(ds["transitions"], {"o": ["p"]})           # bara kända yrken, inte yrket självt
         self.assertIn("Legitimation som sjuksköterska", {s["label"] for s in ds["skills"]})  # finns med fast ingen annons nämner den
 
+    def test_ersatta_yrkesbenamningar_fors_over(self):
+        """En annons märkt med en ersatt yrkesbenämning räknas till efterträdaren och dess yrkesgrupp."""
+        import hamta
+        ad = lambda i, occ: {"id": i, "groupId": "g", "occupationId": occ, "text": "", "skillIds": []}
+        raw = {"groups": [{"id": "g"}, {"id": "h"}], "occupations": [{"id": "o", "groupId": "g"}, {"id": "p", "groupId": "h"}],
+               "ads": [ad(0, "o"), ad(1, "gammal"), ad(2, "delad")]}
+        self.assertEqual(hamta.reassign(raw, {"gammal": "p"}), 1)   # "delad" har flera efterträdare och finns inte i uppslaget
+        by = {a["id"]: (a["occupationId"], a["groupId"], a.get("occupationIdOrig")) for a in raw["ads"]}
+        self.assertEqual(by, {0: ("o", "g", None), 1: ("p", "h", "gammal"), 2: ("delad", "g", None)})
+        self.assertEqual({o["id"]: o["adCount"] for o in raw["occupations"]}, {"o": 1, "p": 1})
+        self.assertEqual({g["id"]: g["adsAnalyzed"] for g in raw["groups"]}, {"g": 2, "h": 1})
+
     def test_tillaggsfilen_ar_giltig(self):
         x = k.load_extras()
         self.assertTrue(x["tillagg"])

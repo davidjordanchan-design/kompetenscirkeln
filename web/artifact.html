@@ -357,9 +357,9 @@ main > .hero { z-index: 3; }
         <div class="hero-find kc-find ui"><svg class="kc-find__ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input id="hero-occ" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hero-occ-list" autocomplete="off" spellcheck="false" placeholder="Sök ditt yrke, t.ex. undersköterska" aria-label="Sök ditt yrke"><ul class="kc-find__list" id="hero-occ-list" role="listbox" aria-label="Yrken" hidden></ul></div>
         <p class="hero-quick" id="hero-quick"><span>Vanliga yrken:</span></p>
       </div>
-      <div class="hero__window" data-fx="grain-gradient" data-fx-seed="7" data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#3f6a92"}' data-fx-params='{"grainMotion":0}' role="img" aria-label="Kompetenscirkeln öppnad för en backend-utvecklare: närliggande yrken runt yrket, med andel matchning">
+      <div class="hero__window" data-fx="grain-gradient" data-fx-seed="7" data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#3f6a92"}' data-fx-params='{"grainMotion":0}' role="img" aria-label="Kompetenscirkeln öppnad för ett exempelyrke: närliggande yrken runt yrket, med andel matchning">
         <div class="ly-piece ui d-win" aria-hidden="true">
-          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span><b>Backend-utvecklare</b></span><span class="sp"></span><span>Prognos för hela riket</span></div>
+          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span><b id="hw-title">Systemutvecklare</b></span><span class="sp"></span><span>Prognos för hela riket</span></div>
           <div class="d-win__body">
             <div class="hw-list" id="hw-list"></div>
             <div class="hw-map"><svg class="kc-map" id="hw-map" viewBox="96 176 908 500"></svg></div>
@@ -418,19 +418,19 @@ main > .hero { z-index: 3; }
         <article class="card card--row card--open m-nolift span-4">
           <span class="step-num">1</span>
           <h3>Välj ditt yrke</h3>
-          <p>Sök bland Arbetsförmedlingens yrkesbenämningar, till exempel backend-utvecklare.</p>
+          <p>Sök bland Arbetsförmedlingens yrkesbenämningar, till exempel systemutvecklare.</p>
           <div class="panel frame--lit">
             <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:340px;--ax:max(24px, 50% - 170px);--ay:32px;--ay-sm:24px" data-ui-loop>
               <div class="ui ui-panel ui-search" data-ui="search">
                 <div class="ui-search__field">
                   <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
-                  <span class="ui-search__q"><span data-search-q>backend</span><i class="ui-search__caret"></i></span>
+                  <span class="ui-search__q"><span data-search-q>system</span><i class="ui-search__caret"></i></span>
                 </div>
                 <div class="ui-search__group">Yrken</div>
                 <ul class="ui-search__list" data-search-list>
-                  <li class="ui-search__row is-sel"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 13.5c.6-2.6 2.4-4 4.5-4s3.9 1.4 4.5 4"/></svg></span><span class="ui-search__t"><b>Backend</b>-utvecklare</span><span class="ui-search__m">2512</span></li>
-                  <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 13.5c.6-2.6 2.4-4 4.5-4s3.9 1.4 4.5 4"/></svg></span><span class="ui-search__t">Fullstack-utvecklare</span><span class="ui-search__m">2512</span></li>
-                  <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 13.5c.6-2.6 2.4-4 4.5-4s3.9 1.4 4.5 4"/></svg></span><span class="ui-search__t">Applikationsutvecklare</span><span class="ui-search__m">2512</span></li>
+                  <li class="ui-search__row is-sel"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 13.5c.6-2.6 2.4-4 4.5-4s3.9 1.4 4.5 4"/></svg></span><span class="ui-search__t"><b>System</b>utvecklare</span><span class="ui-search__m">2512</span></li>
+                  <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 13.5c.6-2.6 2.4-4 4.5-4s3.9 1.4 4.5 4"/></svg></span><span class="ui-search__t">Systemtestare</span><span class="ui-search__m">2512</span></li>
+                  <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 13.5c.6-2.6 2.4-4 4.5-4s3.9 1.4 4.5 4"/></svg></span><span class="ui-search__t">Systemanalytiker</span><span class="ui-search__m">2512</span></li>
                 </ul>
               </div>
             </div></div>
@@ -465,8 +465,8 @@ main > .hero { z-index: 3; }
               <div class="ui ui-notify" data-ui="notify">
                 <ul class="ui-notify__list" data-notify-list>
                   <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 11l3.5-3.5 2.5 2.5L13 6"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Molntekniker, 50 % matchning</span><span class="ui-note__body">Lär dig Python och Linux</span></span></li>
-                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 11l3.5-3.5 2.5 2.5L13 6"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Systemutvecklare, 48 %</span><span class="ui-note__body">Tre kompetenser till, bland annat Python</span></span></li>
-                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 11l3.5-3.5 2.5 2.5L13 6"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Fullstack-utvecklare, 45 %</span><span class="ui-note__body">TypeScript, JavaScript och C#</span></span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 11l3.5-3.5 2.5 2.5L13 6"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Systemanalytiker, 48 %</span><span class="ui-note__body">Tre kompetenser till, bland annat Python</span></span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 11l3.5-3.5 2.5 2.5L13 6"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Lösningsarkitekt, 45 %</span><span class="ui-note__body">TypeScript, JavaScript och C#</span></span></li>
                 </ul>
               </div>
             </div></div>
@@ -802,7 +802,9 @@ main > .hero { z-index: 3; }
   }
 
   const back = new Map(DS.occupations.map(o => [o.label, o.id]));
-  const startId = back.get("Backend-utvecklare") || DS.occupations[0].id;
+  // the example on the first screen. Arbetsförmedlingen replaces occupation names now and then (Backend-utvecklare
+  // became Systemutvecklare on 1 Dec 2026), so the first of these that exists is used
+  const startId = ["Backend-utvecklare", "Systemutvecklare", "Ekonomiassistent"].map(n => back.get(n)).find(Boolean) || DS.occupations[0].id;
   // what is preselected: the most asked-for skills, and the licences the job itself requires by law
   const initMine = id => new Set([...profile(occs.get(id)).slice(0, PRESELECT).map(x => x.skillId), ...(DS.regulated[id] || [])]);
 
@@ -811,6 +813,7 @@ main > .hero { z-index: 3; }
     const S = { me: startId, mine: initMine(startId), lan: "00", sel: null, hover: null };
     const ranked = rank(S); S.sel = ranked[0]?.o.id;
     Orbit(document.getElementById("hw-map"), false)(S, ranked);
+    document.getElementById("hw-title").textContent = occs.get(startId).label;
     document.getElementById("hw-list").innerHTML = `<div class="q">Närliggande yrken</div>` + ranked.slice(0, 3).map((m, i) => `<div class="t${i === 0 ? " is-on" : ""}"><b>${esc(m.o.label)}</b><em>${pct(m.score)} %</em><span>${m.bridge.length ? `${m.bridge.length} kompetenser till` : "redo att söka"}</span></div>`).join("");
   }
 
@@ -905,7 +908,7 @@ main > .hero { z-index: 3; }
   let ranked = [], shownScore = null, shownSel = null, step = 1, browse = null;
   const lans = new Set(["00"]); Object.values(DS.barometer).forEach(b => Object.keys(b).forEach(k => lans.add(k)));
   $("kc-lan").innerHTML = [...lans].sort().map(c => `<option value="${c}">${esc(LAN[c] || "län " + c)}</option>`).join("");
-  const SYN = { "Backend-utvecklare": "backend server api", "Frontend-utvecklare": "frontend webbutvecklare react webb", "Fullstack-utvecklare": "fullstack full stack webbutvecklare", "Systemutvecklare/Programmerare": "programmerare utvecklare developer kodare", "Mjukvaruutvecklare": "software developer engineer programmerare", "Supporttekniker IT": "helpdesk servicedesk support it-support", "Systemadministratör": "sysadmin admin drift server", "Nätverkstekniker": "network nätverk", "Data scientist": "datavetare ml ai maskininlärning", "Dataanalytiker": "analytiker analyst bi", "UX-designer": "ux designer användarupplevelse", "Projektledare, IT": "pm projektledare", "IT-säkerhetsanalytiker": "security säkerhet soc", "Molntekniker/Cloudutvecklare": "cloud moln aws azure", "Devops utvecklare": "devops sre", "Testutvecklare": "testare tester qa", "Mjukvarutestare": "testare tester qa", "Produktägare, IT": "product owner po", "IT-tekniker": "tekniker support" };
+  const SYN = { "Systemutvecklare": "programmerare utvecklare developer kodare backend frontend fullstack mjukvaruutvecklare webbutvecklare", "Backend-utvecklare": "backend server api", "Frontend-utvecklare": "frontend webbutvecklare react webb", "Fullstack-utvecklare": "fullstack full stack webbutvecklare", "Systemutvecklare/Programmerare": "programmerare utvecklare developer kodare", "Mjukvaruutvecklare": "software developer engineer programmerare", "Supporttekniker IT": "helpdesk servicedesk support it-support", "Systemadministratör": "sysadmin admin drift server", "Nätverkstekniker": "network nätverk", "Data scientist": "datavetare ml ai maskininlärning", "Dataanalytiker": "analytiker analyst bi", "UX-designer": "ux designer användarupplevelse", "Projektledare, IT": "pm projektledare", "IT-säkerhetsanalytiker": "security säkerhet soc", "Molntekniker/Cloudutvecklare": "cloud moln aws azure", "Devops utvecklare": "devops sre", "Testutvecklare": "testare tester qa", "Mjukvarutestare": "testare tester qa", "Produktägare, IT": "product owner po", "IT-tekniker": "tekniker support" };
   const maxAds = Math.max(1, ...DS.occupations.map(o => o.adCount || 0));
   const occItems = DS.occupations.filter(o => profile(o).length).map(o => ({ id: o.id, label: o.label, group: groups.get(o.groupId).label, field: groups.get(o.groupId).field, ads: o.adCount || 0, pop: (o.adCount || 0) / maxAds, _w: index(o.label, [SYN[o.label] || ""], [groups.get(o.groupId).label]) }));
   const skillItems = DS.skills.map(s => ({ id: s.id, label: short(s.id), headline: s.headline, pop: 0, _w: index(short(s.id), [], [s.headline || ""]) }));
