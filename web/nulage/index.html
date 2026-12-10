@@ -91,6 +91,7 @@
 .kc-map .me.is-sel .halo { fill-opacity: .09; }
 .kc-map :is(.me-name, .msg) { fill: var(--kc-ink); font-size: calc(17px * var(--fs)); font-weight: 500; transition: opacity .3s ease; }
 .kc-map .me-name.hide { opacity: 0; }
+.kc-map#kc-map .me-name { display: none; }  /* the field above the map already names your occupation */
 /* lines from you to each job: a hairline, a worn path with people moving along it where the move is common, and the course to the chosen job */
 .kc-map .spoke { stroke: var(--kc-ink); stroke-opacity: .1; stroke-width: 1.25; }
 .kc-map :is(.flow, .flow-dots) { stroke: var(--kc-ink); stroke-opacity: 0; stroke-linecap: round; transition: stroke-opacity .4s ease; }
@@ -138,7 +139,7 @@
 .app.ui { --fx-muted: #555555; display: grid; grid-template-rows: auto auto minmax(0, 1fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); overflow: visible; scroll-margin-top: calc(var(--nav, 72px) + 16px); }
 .kc__bar { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 16px; border-bottom: 1px solid var(--u-line); font-size: 13px; color: var(--u-muted); }
 .kc__bar b { color: var(--u-ink); font-weight: 500; } .kc__bar .sp { flex: 1; }
-.kc__bar select, .kc__tools select, .kc__tools input, .kc__goal input { font: 400 14px var(--font-text); color: var(--u-ink); height: 36px; border: 1px solid var(--u-border); border-radius: 8px; background: #fff; padding: 0 10px; }
+.kc__bar select, .kc__tools select, .kc__tools input { font: 400 14px var(--font-text); color: var(--u-ink); height: 36px; border: 1px solid var(--u-border); border-radius: 8px; background: #fff; padding: 0 10px; }
 .kc__tools { position: relative; z-index: 3; display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px 24px; padding: 16px; border-bottom: 1px solid var(--u-line); }
 .kc__field:focus-within { position: relative; z-index: 2; }
 .kc__field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; align-content: start; font-size: 13px; color: var(--u-muted); min-width: 0; }
@@ -151,8 +152,8 @@
 .kc-find { position: relative; min-width: 0; }
 .kc-find--skill { width: 300px; max-width: 100%; margin-top: 6px; }
 .kc-find__ico { position: absolute; left: 11px; top: 11px; width: 16px; height: 16px; fill: none; stroke: #6b706c; stroke-width: 1.6; stroke-linecap: round; pointer-events: none; }
-.kc__tools .kc-find input, .kc__goal .kc-find input { width: 100%; height: 38px; padding: 0 12px 0 34px; border-radius: 10px; transition: border-color .2s ease, box-shadow .2s ease; }
-.kc__tools .kc-find input:focus, .kc__goal .kc-find input:focus { outline: none; border-color: #2f7a4a; box-shadow: 0 0 0 3px rgb(47 122 74 / .15); }
+.kc__tools .kc-find input { width: 100%; height: 38px; padding: 0 12px 0 34px; border-radius: 10px; text-overflow: ellipsis; transition: border-color .2s ease, box-shadow .2s ease; }
+.kc__tools .kc-find input:focus { outline: none; border-color: #2f7a4a; box-shadow: 0 0 0 3px rgb(47 122 74 / .15); }
 .kc-find__list { position: absolute; z-index: 30; left: 0; top: calc(100% + 6px); width: max(100%, 340px); max-width: min(420px, calc(100vw - 48px)); max-height: 340px; overflow: auto; margin: 0; padding: 6px; list-style: none; background: #fff; border: 1px solid var(--u-border); border-radius: 12px; box-shadow: 0 12px 32px -12px rgb(0 0 0 / .25), 0 2px 6px rgb(0 0 0 / .06); animation: kc-pop .16s ease both; }
 @keyframes kc-pop { from { opacity: 0; transform: translateY(-4px); } }
 .kc-find__head, .kc-find__none { padding: 8px 10px 6px; font-size: 12.5px; color: var(--u-muted); line-height: 1.4; }
@@ -163,13 +164,16 @@
 .kc-find__opt .m { font-size: 12.5px; color: var(--u-muted); }
 .kc-find__opt mark { background: none; color: inherit; font-weight: 600; }
 .kc-find__opt[aria-selected="true"], .kc-find__opt:hover { background: #eef5f0; }
-@media (prefers-reduced-motion: reduce) { .kc-find__list { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .kc-find__list { animation: none; } .nav { transition: none !important; } }
 .kc__body { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); min-height: 0; overflow: hidden; border-radius: 0 0 var(--u-r) var(--u-r); }
 .kc__mapcol { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }  /* without the explicit column the widest child (348 px) sets the width, and the list is cut off on phones narrower than 398 px */
 .kc__mapcol > svg { display: block; width: 100%; height: auto; }
-.kc__legend { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 4px 20px 20px; font-size: 13px; color: var(--u-muted); }
-.kc__legend span { display: inline-flex; align-items: center; gap: 7px; }
-.kc__hint { margin: 0; padding: 18px 24px 0; font-size: 14px; line-height: 1.5; color: var(--u-muted); max-width: 62ch; }
+.kc__legend { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 8px 24px 14px; font-size: 12.5px; color: var(--u-muted); }
+.kc__key { display: none; gap: 14px; margin-left: 4px; } .kc__key span { display: inline-flex; align-items: center; gap: 6px; } .kc__key [hidden] { display: none; }
+.kc__legend span { display: inline-flex; align-items: center; gap: 7px; } .kc__legend [hidden] { display: none; }
+/* one line over the map that says what you are looking at, and what your latest change did */
+.kc__status { margin: 0; padding: 16px 24px 0; font-size: 15px; line-height: 1.45; color: var(--u-ink); text-wrap: balance; }
+.kc__status .dim { color: var(--u-muted); } .kc__status .kc__newmark { margin-right: 8px; vertical-align: 1px; }
 .kc__zone { width: 14px; height: 14px; border-radius: 50%; display: inline-block; background: #2f7a4a; }
 .kc__sw { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid; display: inline-block; flex: none; }
 .kc__sw.o-high { background: var(--kc-high); border-color: var(--kc-high-s); } .kc__sw.o-mid { background: var(--kc-mid); border-color: var(--kc-mid-s); } .kc__sw.o-low { background: var(--kc-low); border-color: var(--kc-low-s); } .kc__sw.o-unknown { background: var(--kc-unk); border-color: var(--kc-unk-s); }
@@ -190,24 +194,22 @@
 .kc__req--formal span { color: var(--u-muted); }
 .kc__more-l { margin: 14px 0 0; font-size: 13px; color: var(--u-muted); }
 .kc__also { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; justify-items: start; } .kc__also .kc-find--skill { margin-top: 0; }
-.kc__goal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 18px 24px 0; }
-.kc-find--goal { width: 300px; max-width: 100%; }
-.kc__goal-on { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--u-muted); }
-.kc__goal-n { border: 1px dashed var(--kc-ink); background: #fff; border-radius: 15px; min-height: 30px; max-width: 100%; padding: 3px 12px; text-align: left; font: 500 14px var(--font-text); color: var(--u-ink); cursor: pointer; }
-.kc__goal-x { border: 0; background: none; padding: 4px 2px; font: 400 13px var(--font-text); color: var(--u-muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.kc__goal-x:hover { color: var(--u-ink); }
-.kc__newmsg { margin: 0; font-size: 14px; color: var(--u-ink); }
+.kc__goal-on { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.kc__goal-n { border: 0; background: none; min-width: 0; padding: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 14px var(--font-text); color: var(--u-ink); cursor: pointer; }
+.kc__goal-x { flex: none; display: grid; place-items: center; width: 20px; height: 20px; margin-right: -6px; border: 0; border-radius: 50%; background: none; color: var(--u-muted); cursor: pointer; transition: background .2s ease, color .2s ease; }
+.kc__goal-x svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.kc__goal-x:hover { background: var(--u-fill-2); color: var(--u-ink); }
 .kc__tag { font-style: normal; font-size: 11px; font-weight: 500; letter-spacing: .02em; padding: 2px 7px; border-radius: 9px; background: var(--kc-ink); color: #fff; margin-right: 8px; vertical-align: 1px; white-space: nowrap; }
 .kc__goalmark, .kc__newmark { width: 14px; height: 14px; border-radius: 50%; display: inline-block; flex: none; }
 .kc__goalmark { border: 1.5px dashed var(--kc-ink); } .kc__newmark { width: 10px; height: 10px; background: var(--kc-ink); }
-.kc__goal-c { display: inline-flex; align-items: center; gap: 6px; } .kc__goal-n[aria-current="true"] { border-style: solid; }
+.kc__goal-c { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 30px; padding: 0 12px; border: 1px dashed var(--kc-ink); border-radius: 15px; background: #fff; transition: background .2s ease; } .kc__goal-c:has([aria-current="true"]) { border-style: solid; background: var(--u-fill); }
 .kc__via { display: grid; gap: 8px; } .kc__via ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .kc__via li { display: grid; gap: 2px; font-size: 13px; line-height: 1.45; color: var(--u-muted); } .kc__via li b { font-weight: 500; color: var(--u-ink); }
 .kc__via button { justify-self: start; border: 0; background: none; padding: 0; font: 500 15px var(--font-text); color: var(--u-ink); text-decoration: underline; text-decoration-color: var(--u-line-2); text-underline-offset: 3px; cursor: pointer; text-align: left; }
 .kc__via button:hover { text-decoration-color: currentColor; }
 .kc__farnote { display: grid; grid-template-columns: 11px minmax(0, 1fr); gap: 10px; align-items: start; } .kc__farnote .kc__stone { margin-top: 4px; } .kc__farnote b { font-weight: 500; color: var(--u-ink); }
 .kc__goalrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-.kc__jobs { display: grid; gap: 10px; padding-top: 20px; border-top: 1px solid var(--u-line); }
+.kc__jobs { display: grid; gap: 10px; }
 .kc__jobs .kc__h4 { margin: 0; }
 .kc__jobs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .kc__jobs li a { display: grid; gap: 1px; padding: 8px 10px; margin: 0 -10px; border-radius: 8px; color: var(--u-ink); text-decoration: none; font-size: 14px; line-height: 1.35; }
@@ -215,16 +217,43 @@
 .kc__jobs li a span { color: var(--u-muted); font-size: 12.5px; }
 .kc__edus li { display: grid; gap: 1px; padding: 6px 0; font-size: 14px; line-height: 1.35; } .kc__edus b { font-weight: 500; } .kc__edus span { color: var(--u-muted); font-size: 12.5px; }
 .kc__jobs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-.kc__btn--ghost { background: #fff; color: var(--u-ink); box-shadow: inset 0 0 0 1px var(--u-line-2); }
-.kc__btn--ghost:hover { background: var(--u-fill); }
+.kc__btn.kc__btn--ghost { background: #fff; color: var(--u-ink); box-shadow: inset 0 0 0 1px var(--u-line-2); }  /* the base rule comes later in the file */
+.kc__btn.kc__btn--ghost:hover { background: var(--u-fill); }
 .kc__btn[disabled] { opacity: .6; cursor: default; }
 .kc__more { font-size: 14px; color: var(--u-ink); text-underline-offset: 3px; }
-.kc__side { border-left: 1px solid var(--u-line); padding: 24px; display: grid; gap: 20px; align-content: start; min-width: 0; }
-.kc__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; }
-.kc__head .kc__title { margin: 0; font: 500 20px/1.25 var(--font-display); letter-spacing: -0.01em; overflow-wrap: anywhere; hyphens: auto; color: var(--u-ink); }
+.kc__side { position: relative; border-left: 1px solid var(--u-line); min-width: 0; }
+#kc-card { scroll-margin-top: calc(var(--nav, 72px) + 8px); }
+.kc__card { padding: 24px; display: grid; gap: 20px; align-content: start; min-width: 0; }
+.kc__card-b { display: grid; gap: 20px; }
+/* the facts about a job, as a short table: outlook, pay, field, and why it is on the map */
+.kc__facts { margin: 0; display: grid; gap: 9px; font-size: 14px; line-height: 1.4; }
+.kc__facts > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; }
+.kc__facts dt { color: var(--u-muted); font-size: 13px; padding-top: 1px; }
+.kc__facts dd { margin: 0; color: var(--u-ink); }
+.kc__facts dd .kc__sw { margin-right: 8px; vertical-align: -2px; }
+.kc__facts dd small { display: block; margin-top: 1px; font-size: 12.5px; line-height: 1.4; color: var(--u-muted); }
+.kc__facts dd .kc__tag { margin-right: 6px; }
+/* what to keep in mind: one list instead of a paragraph each */
+.kc__care { display: grid; gap: 6px; } .kc__care ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.kc__care li { display: grid; grid-template-columns: 11px minmax(0, 1fr); gap: 10px; font-size: 13.5px; line-height: 1.45; color: var(--u-text-2); }
+.kc__care li > i { margin-top: 5px; } .kc__care li b { font-weight: 500; color: var(--u-ink); }
+.kc__care .kc__pip { width: 5px; height: 5px; margin: 8px 3px 0; border-radius: 50%; background: var(--u-muted); }
+.kc__acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -8px; } .kc__acts:empty { display: none; }
+.kc__acts .kc__btn { height: 32px; padding: 0 12px; font-size: 13px; }
+.kc__acts .kc__btn { padding: 0 12px; }
+.kc__over { margin: 0; font-size: 13px; color: var(--u-muted); }
+.kc__have summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; font: 500 13px var(--font-text); color: var(--u-muted); cursor: pointer; border-radius: 4px; }
+.kc__have summary::-webkit-details-marker { display: none; } .kc__have summary:hover { color: var(--u-ink); }
+.kc__have summary::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform .2s ease, margin .2s ease; }
+.kc__have[open] summary::after { transform: rotate(225deg); margin-top: 3px; } .kc__have[open] summary { margin-bottom: 6px; }
+@media (prefers-reduced-motion: reduce) { .kc__have summary::after { transition: none; } }
+.kc__srcnote { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--u-muted); }
+.kc__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 12px; }
+.kc__head > div:first-child { flex: 1 1 0; min-width: min-content; }  /* a name never breaks inside a word: the words beside it go under it instead */
+.kc__head .kc__title { margin: 0; font: 500 20px/1.25 var(--font-display); letter-spacing: -0.01em; overflow-wrap: break-word; color: var(--u-ink); }
 .kc__head p { margin: 4px 0 0; font-size: 13px; color: var(--u-muted); }
 .kc__score { font: 500 32px/1 var(--font-display); text-align: right; font-variant-numeric: tabular-nums; color: var(--u-ink); }
-.kc__score--w { font-size: 24px; line-height: 1.1; max-width: 150px; } .kc__score--w small { line-height: 1.35; }
+.kc__score--w { font-size: 24px; line-height: 1.1; max-width: 176px; } .kc__score--w small { line-height: 1.35; }
 .kc__score small { display: block; font: 400 12px var(--font-text); color: var(--u-muted); margin-top: 4px; }
 .kc__outlook { display: flex; gap: 10px; font-size: 14px; color: var(--u-ink); line-height: 1.45; } .kc__outlook .kc__sw { margin-top: 3px; }
 .kc__bridge { padding: 0; display: grid; gap: 10px; font-size: 14px; line-height: 1.45; color: var(--u-ink); }
@@ -255,11 +284,23 @@ main > .hero { z-index: 3; }
   main > .hero { height: auto; min-height: 100vh; min-height: 100lvh; display: flex; flex-direction: column; }
   main > .hero > .wrap { flex: 1 0 auto; height: auto; min-height: 0; }
 }
-/* the same on a wide but low screen (a 1366 x 768 laptop leaves about 650 px for the page) */
-@media (min-width: 1280px) and (max-height: 800px) {
+/* the same on a wide screen: a section is at least one screen and grows with what is in it (an opened answer, a low laptop) */
+@media (min-width: 1280px) {
   main > :is(#steg, #faq, #data) { height: auto; min-height: calc(var(--h, 1) * 100vh); min-height: calc(var(--h, 1) * 100svh); display: flex; flex-direction: column; }
   main > :is(#steg, #faq, #data) > .wrap { flex: 1 0 auto; height: auto; min-height: 0; }
 }
+/* the questions fold: the headings can be scanned at a glance and an answer opens on request, one at a time. The list has its
+   own class: the shared script opens every <details> inside .faq and keeps it open */
+.kc-faq > details { border-bottom: 1px solid var(--line); }
+.kc-faq summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: var(--s-4) 0; border-radius: 6px; }
+.kc-faq summary::-webkit-details-marker { display: none; }
+.kc-faq summary h3 { margin: 0; font: 500 var(--t-lead)/1.4 var(--font-text); letter-spacing: 0; }
+.kc-faq summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: -4px 6px 0 0; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); transition: transform .2s ease; }
+.kc-faq details[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+.kc-faq summary:hover::after { border-color: var(--ink); }
+.kc-faq summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.kc-faq details > p { margin: 0; padding: 0 32px var(--s-5) 0; color: var(--ink); max-width: 64ch; }
+@media (prefers-reduced-motion: reduce) { .kc-faq summary::after { transition: none; } }
 .kc__steps { display: flex; align-items: center; list-style: none; margin: 0 0 0 -6px; padding: 0; }
 .kc__steps li { display: flex; align-items: center; }
 .kc__steps li + li::before { content: ""; width: 18px; height: 1px; background: var(--u-line-2); margin: 0 4px; }
@@ -273,6 +314,21 @@ main > .hero { z-index: 3; }
 .kc__steps button.is-done i { background: var(--kc-have); border-color: var(--kc-have); color: #fff; }
 .app:not([data-step="1"]) .kc__s1, .app:not([data-step="2"]) .kc__s2, .app:not([data-step="3"]) .kc__s3, .app[data-step="1"] .kc__not1, .app[data-step="3"] .kc__s12 { display: none !important; }
 .kc__q { margin: 0; font: 500 26px/1.15 var(--font-display); letter-spacing: -0.02em; color: var(--u-ink); }
+/* step 3: what you have told the map sits in one row over it (your occupation, your goals, your skills), so the map and the card fit under it */
+.app[data-step="3"] .kc__tools { grid-template-columns: minmax(0, 240px) minmax(0, 240px) minmax(0, 1fr); }
+.app[data-step="3"] .kc__field--skills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; align-content: start; }
+.app[data-step="3"] .kc__lab3 { flex: 0 0 100%; display: flex; justify-content: space-between; gap: 16px; }
+.app[data-step="3"] .kc__lab3 .kc__textbtn { color: var(--u-muted); } .app[data-step="3"] .kc__lab3 .kc__textbtn:hover { color: var(--u-ink); }
+.app[data-step="3"] #kc-chips { display: contents; }
+.app[data-step="3"] .kc-find--skill { margin-top: 0; width: 230px; }
+.kc__field--goal .kc__goal-on { margin-top: 2px; }
+@media (min-width: 640px) {
+  .app[data-step="3"] .kc__field--skills .kc__add { height: 30px; border-radius: 15px; border-style: dashed; padding-left: 30px; }
+  .app[data-step="3"] .kc__field--skills .kc__add:focus { border-style: solid; }
+  .app[data-step="3"] .kc__field--skills .kc-find__ico { top: 7px; left: 9px; }
+}
+@media (max-width: 1023px) { .app[data-step="3"] .kc__tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } .app[data-step="3"] .kc__field--skills { grid-column: 1 / -1; } }
+}
 .kc__sub { margin: 0; font-size: 14px; line-height: 1.5; color: var(--u-muted); max-width: 58ch; }
 .kc__tools.kc__in > * { animation: kc-card .4s var(--kc-ease) backwards; }
 .kc__tools.kc__in > :nth-child(2) { animation-delay: 60ms; } .kc__tools.kc__in > :nth-child(n+3) { animation-delay: 110ms; }
@@ -323,10 +379,10 @@ main > .hero { z-index: 3; }
   .app[data-step="2"] .kc__chips { gap: 6px; } .app[data-step="2"] .kc__chip { height: 30px; padding: 0 12px 0 9px; font-size: 14px; }
 }
 /* iPhone zooms the page in when a field with text under 16 px gets focus, and does not zoom back out */
-@media (max-width: 639px) { .app .kc__tools input, .app .kc__tools select, .app .kc__goal input, .app .kc__bar select { font-size: 16px; } }
+@media (max-width: 639px) { .app .kc__tools input, .app .kc__tools select, .app .kc__bar select { font-size: 16px; } }
 /* narrow phones (360 px is a common Android width): the three steps did not fit and widened the whole tool */
 @media (max-width: 379px) { .kc__bar { padding: 0 8px; } .kc__steps { margin-left: 0; } .kc__steps button { padding: 0 6px 0 3px; gap: 4px; } .kc__steps li + li::before { width: 6px; margin: 0 1px; } }
-@media (max-width: 339px) { .kc__steps button:not([aria-current="step"]) { font-size: 0; gap: 0; padding: 0 3px; } .kc__head { grid-template-columns: minmax(0, 1fr); } .kc__score--w { text-align: left; max-width: none; } }
+@media (max-width: 339px) { .kc__steps button:not([aria-current="step"]) { font-size: 0; gap: 0; padding: 0 3px; } .kc__head { flex-direction: column; } .kc__score--w { text-align: left; max-width: none; } }
 
 /* the search on the first screen */
 .hero-find { position: relative; z-index: 3; width: min(560px, 100%); margin-top: var(--s-3); text-align: left; }
@@ -359,7 +415,7 @@ main > .hero { z-index: 3; }
 .kc__list button[aria-current="true"] { background: var(--u-fill-2); }
 .kc__list .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kc__list .m { color: var(--u-muted); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-@media (max-width: 1279px) { .kc__list { grid-template-columns: minmax(0, 1fr); } .kc__list li:nth-child(n+10) { display: none; } }
+@media (max-width: 1279px) { .kc__list { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 1279px) { .kc__bars li { grid-template-columns: minmax(0, 1fr) 52px 44px 24px; gap: 6px; } .kc__bars.have li { grid-template-columns: minmax(0, 1fr) 52px 44px; } }
 @media (max-width: 1023px) {
   .kc__chips .kc__chip:nth-child(n+11):not([aria-pressed="true"]) { display: none; }
@@ -367,21 +423,58 @@ main > .hero { z-index: 3; }
   .kc__body { grid-template-columns: minmax(0, 1fr); }
   .kc__side { border-left: 0; border-top: 1px solid var(--u-line); }
   .kc__list { display: none; }
+  .kc__status { min-height: 0; }
 }
 @media (max-width: 639px) {
-  .kc__tools, .app[data-step="3"] .kc__tools { grid-template-columns: minmax(0, 1fr); }
+  .kc__tools, .app[data-step="3"] .kc__tools { grid-template-columns: minmax(0, 1fr); } .app[data-step="3"] .kc-find--skill { width: 100%; }
   .kc__chips .kc__chip:nth-child(n+9):not([aria-pressed="true"]) { display: none; }
   .kc__legend { display: none; }
   .kc__list { display: grid; grid-template-columns: minmax(0, 1fr); padding: 8px 12px 16px; }
-  .kc__list li:nth-child(n+10) { display: none; }
   .kc__bars.miss li:nth-child(n+5) { display: none; }
   .kc__bars.have li:nth-child(n+5) { display: none; }
-  .kc__hint { display: none; }
-  .kc-map#kc-map :is(.lab, .me-name) { display: none; }
+  .kc__status { padding: 14px 16px 0; min-height: 0; font-size: 14px; }
+  .kc-map#kc-map .lab { display: none; }
   .kc-map#kc-map .ring-l { font-size: 22px; stroke-width: 9px; }
   .kc-map#kc-map .msg { font-size: 26px; }
-  .kc__hint { padding: 12px 16px 0; }
-  .kc__bar .sp ~ * { display: none; }
+  .kc__bar .kc__key { display: none; }
+  .app[data-step="3"] .kc__bar { height: auto; flex-wrap: wrap; gap: 6px 10px; padding-block: 8px; }
+  .app[data-step="3"] .kc__bar .sp { display: none; } .app[data-step="3"] .kc__steps { flex: 0 0 100%; }
+  .app[data-step="3"] .kc__bar select { flex: 1 1 0; min-width: 0; }
+  .app[data-step="3"] .kc__legend { display: flex; padding: 4px 16px 8px; } .app[data-step="3"] .kc__legend > :not(.kc__lg-sw) { display: none; }
+}
+/* a laptop or wider: the map step is one screen. The map takes the height that is left and the card scrolls beside it,
+   so the map is still in view when you tick something far down the card */
+@media (min-width: 1024px) {
+  main > #kartan.is-map { --h: 1; }
+  .app[data-step="3"] { min-height: max(600px, calc(100svh - 24px)); scroll-margin-top: 12px; }
+  .nav { transition: transform .4s var(--kc-ease, ease); } html.kc-focus .nav { transform: translateY(-101%); }
+  .kc__bar label { white-space: nowrap; }
+  .kc__mapcol { display: flex; flex-direction: column; }
+  .kc__mapcol > svg.kc-map { flex: 1 1 0; height: 0; min-height: 430px; }
+  .kc__card { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--u-fill-3) transparent; }
+  .kc__side::after { content: ""; position: absolute; left: 0; right: 12px; bottom: 0; height: 44px; border-radius: 0 0 var(--u-r) 0; background: linear-gradient(to top, var(--u-bg), transparent); pointer-events: none; opacity: 0; transition: opacity .25s ease; }
+  .kc__side.is-more::after { opacity: 1; }
+  .kc__list { display: none; }
+}
+/* the colour key sits in the bar where it fits on one line; on narrower laptops it stays in the legend under the map,
+   and the card's name gets the whole width */
+@media (min-width: 1280px) { .app[data-step="3"] .kc__key { display: inline-flex; white-space: nowrap; } .kc__legend .kc__lg-sw { display: none; } }
+@media (min-width: 1024px) and (max-width: 1365px) { .kc__head { flex-direction: column; gap: 8px; } .kc__score, .kc__score--w { text-align: left; max-width: none; } }
+/* the line over the map keeps room for two lines, so the map does not change size when the line changes */
+@media (min-width: 1024px) { .kc__status { min-height: calc(16px + 2 * 1.45 * 15px); } }
+.kc__status { text-wrap: pretty; }
+/* the data diagram on a phone: the middle box is too narrow for the name by a few pixels, and broke it before the last letter */
+@media (max-width: 639px) { #data .dg[data-tier] .dg-node--core > .dg-cap { max-width: none; white-space: nowrap; } }
+@media (min-width: 340px) and (max-width: 639px) { .kc__head .kc__score { margin-left: auto; } }  /* under a long name the words stay flush right */
+/* a low screen (a projector at 1280 x 720, a browser with its bars showing): tighter rows above the map, so the map and the
+   legend stay on the screen. The extra suggestions are cut at two rows */
+@media (min-width: 1024px) and (max-height: 800px) {
+  .app[data-step="3"] .kc__tools { padding: 10px 16px; gap: 10px 24px; }
+  .app[data-step="3"] .kc__status { padding-top: 10px; font-size: 14px; line-height: 1.4; min-height: calc(10px + 2 * 1.4 * 14px); }
+  .app[data-step="3"] .kc__legend { padding: 4px 24px 10px; }
+  .app[data-step="3"] #kc-chips .kc__chip:nth-child(n+11):not([aria-pressed="true"]) { display: none; }
+  .kc__mapcol > svg.kc-map { min-height: 340px; }
+  .kc__card-b { gap: 16px; }
 }
 </style>
 </head>
@@ -421,7 +514,7 @@ main > .hero { z-index: 3; }
       </div>
       <div class="hero__window" data-fx="grain-gradient" data-fx-seed="7" data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#3f6a92"}' data-fx-params='{"grainMotion":0}' role="img" aria-label="Kompetenscirkeln öppnad för ett exempelyrke: närliggande yrken runt yrket, med andel matchning">
         <div class="ly-piece ui d-win" aria-hidden="true">
-          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span><b id="hw-title">Systemutvecklare</b></span><span class="sp"></span><span>Prognos för hela riket</span></div>
+          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span><b id="hw-title">Systemutvecklare</b></span><span class="sp"></span><span>Jobbmöjligheter i hela riket</span></div>
           <div class="d-win__body">
             <div class="hw-list" id="hw-list"></div>
             <div class="hw-map"><svg class="kc-map" id="hw-map" viewBox="96 176 908 500"></svg></div>
@@ -442,18 +535,19 @@ main > .hero { z-index: 3; }
             <li><button type="button" data-go="1" aria-current="step"><i>1</i>Yrke</button></li>
             <li><button type="button" data-go="2" disabled><i>2</i>Kompetenser</button></li>
             <li><button type="button" data-go="3" disabled><i>3</i>Karta</button></li>
-          </ol><span class="sp"></span><label class="kc__s3" for="kc-lan">Prognos för</label><select class="kc__s3" id="kc-lan"></select></div>
+          </ol><span class="sp"></span><label class="kc__s3" for="kc-lan">Jobbmöjligheter i</label><select class="kc__s3" id="kc-lan"></select><span class="kc__s3 kc__key" id="kc-key" aria-hidden="true"><span><i class="kc__sw o-high"></i>Stora</span><span><i class="kc__sw o-mid"></i>Medelstora</span><span><i class="kc__sw o-low"></i>Små</span><span data-k="unknown" hidden><i class="kc__sw o-unknown"></i>Prognos saknas</span></span></div>
         <div class="kc__tools">
           <div class="kc__field kc__field--occ"><label for="kc-occ"><span class="kc__q kc__s1">Vilket yrke har du?</span><span class="kc__not1">Ditt yrke</span></label><p class="kc__sub kc__s1 kc__nojob">Har du inget yrke än? <button type="button" class="kc__textbtn" id="kc-none">Börja med det du kan</button></p><div class="kc-find"><svg class="kc-find__ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input id="kc-occ" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="kc-occ-list" autocomplete="off" spellcheck="false" placeholder="Sök yrke, t.ex. undersköterska"><ul class="kc-find__list" id="kc-occ-list" role="listbox" aria-label="Yrken" hidden></ul></div></div>
+          <div class="kc__field kc__field--goal kc__s3"><label for="kc-goal">Målyrke</label><div class="kc-find kc-find--goal" id="kc-goal-find"><svg class="kc-find__ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.6"/></svg><input class="kc__add" id="kc-goal" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="kc-goal-list" autocomplete="off" spellcheck="false" placeholder="Sök ett yrke du vill nå" aria-label="Sätt ett målyrke"><ul class="kc-find__list" id="kc-goal-list" role="listbox" aria-label="Yrken" hidden></ul></div><p class="kc__goal-on" id="kc-goal-on" hidden></p></div>
           <div class="kc__browse kc__s1"><h3>Eller välj ett yrkesområde</h3><div class="kc__fields" id="kc-fields" role="group" aria-label="Yrkesområden"></div><p class="kc__sub">Listan till vänster visar de vanligaste yrkena i området. Yrkena och annonserna kommer från Arbetsförmedlingen.</p></div>
-          <div class="kc__field kc__field--skills kc__not1"><h3 class="kc__q kc__s2">Vad kan du redan?</h3><p class="kc__sub kc__s2" id="kc-chips-sub"></p><span class="kc__s3" id="kc-chips-l">Dina kompetenser, de som väger tyngst i yrkets profil</span>
+          <div class="kc__field kc__field--skills kc__not1"><h3 class="kc__q kc__s2">Vad kan du redan?</h3><p class="kc__sub kc__s2" id="kc-chips-sub"></p><span class="kc__s3 kc__lab3"><span id="kc-chips-l">Dina kompetenser</span><button type="button" class="kc__textbtn" id="kc-allchips" hidden></button></span>
             <div class="kc__chips" id="kc-chips" role="group" aria-labelledby="kc-chips-l"></div>
-            <p class="kc__more-l kc__s2" id="kc-more-l" hidden>Fler kompetenser för yrket, enligt Arbetsförmedlingens kompetenslista</p>
+            <p class="kc__more-l kc__s2" id="kc-more-l" hidden>Fler för yrket, ur Arbetsförmedlingens kompetenslista</p>
             <div class="kc__chips kc__s2" id="kc-more" role="group" aria-labelledby="kc-more-l" hidden></div>
-            <p class="kc__more-l kc__s2" id="kc-sugg-l" hidden>Vanligt i yrkena närmast dig just nu. Förslagen ändras när du markerar.</p>
+            <p class="kc__more-l kc__s2" id="kc-sugg-l" hidden>Vanligt i yrkena närmast dig</p>
             <div class="kc__chips kc__s2" id="kc-sugg" role="group" aria-labelledby="kc-sugg-l" hidden></div>
             <div class="kc-find kc-find--skill"><svg class="kc-find__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg><input class="kc__add" id="kc-add" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="kc-add-list" autocomplete="off" spellcheck="false" placeholder="Lägg till kompetens, t.ex. Excel" aria-label="Lägg till kompetens"><ul class="kc-find__list" id="kc-add-list" role="listbox" aria-label="Kompetenser" hidden></ul></div>
-            <div class="kc__also kc__s2"><p class="kc__more-l" id="kc-also-l">Har du haft fler yrken? Lägg till ett, så följer dess vanligaste kompetenser med.</p>
+            <div class="kc__also kc__s2"><p class="kc__more-l" id="kc-also-l">Har du haft fler yrken? Lägg till ett, så följer dess kompetenser med.</p>
               <div class="kc__chips" id="kc-also-chips" role="group" aria-label="Yrken du har lagt till" hidden></div>
               <div class="kc-find kc-find--skill"><svg class="kc-find__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg><input class="kc__add" id="kc-also" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="kc-also-list" autocomplete="off" spellcheck="false" placeholder="Lägg till yrke, t.ex. butikssäljare" aria-label="Lägg till ett yrke du har haft"><ul class="kc-find__list" id="kc-also-list" role="listbox" aria-label="Yrken" hidden></ul></div></div>
           </div>
@@ -461,24 +555,24 @@ main > .hero { z-index: 3; }
         </div>
         <div class="kc__body" id="kc-body" hidden>
           <div class="kc__mapcol">
-            <div class="kc__goal"><div class="kc-find kc-find--goal" id="kc-goal-find"><svg class="kc-find__ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.6"/></svg><input class="kc__add" id="kc-goal" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="kc-goal-list" autocomplete="off" spellcheck="false" placeholder="Har du ett målyrke? Sök det här" aria-label="Sätt ett målyrke"><ul class="kc-find__list" id="kc-goal-list" role="listbox" aria-label="Yrken" hidden></ul></div><p class="kc__goal-on" id="kc-goal-on" hidden></p><p class="kc__newmsg" id="kc-new" role="status" hidden></p></div>
-            <p class="kc__hint">Du står i mitten: välj Du för att se läget i ditt eget yrke. Yrkena ligger i ordning medurs, det närmaste uppe till höger, och närmare mitten ju mer du redan kan. Välj ett yrke för att se vad som återstår.<span id="kc-few" hidden> Få yrken delar de kompetenser du har markerat. Markera fler ovanför kartan så visas fler.</span><span id="kc-thin" hidden></span></p>
-            <svg class="kc-map" id="kc-map" viewBox="0 0 1100 860" role="img" aria-label="Karta: du i mitten och närliggande yrken runt om, i ordning medurs och närmare mitten ju mer du redan kan"></svg>
-            <div class="kc__legend">
-              <span><i class="kc__ring"></i>Ringen visar hur mycket av yrket du har</span>
-              <span><i class="kc__sw o-high"></i>Stora jobbmöjligheter</span>
-              <span><i class="kc__sw o-mid"></i>Medelstora</span>
-              <span><i class="kc__sw o-low"></i>Små</span>
-              <span><i class="kc__flow"></i>Vanligt byte från ditt yrke</span>
-              <span><i class="kc__stone"></i>Kompetens kvar att lära</span>
-              <span><i class="kc__stone kc__stone--far"></i>Kvar att lära, nytt område för dig</span>
-              <span><i class="kc__goalmark"></i>Ditt målyrke</span>
-              <span><i class="kc__newmark"></i>Nytt med din senaste ändring</span>
-              <span><svg class="kc__lock" viewBox="-7 -7 14 14" aria-hidden="true"><rect x="-4" y="-1" width="8" height="6" rx="1.2" stroke="none"/><path d="M-2.4 -1v-1.6a2.4 2.4 0 0 1 4.8 0v1.6" fill="none" stroke-width="1.5"/></svg>Kräver behörighet</span>
+            <p class="kc__status" role="status"><span id="kc-say"></span> <span id="kc-few" hidden>Få yrken delar det du har markerat. Lägg till fler kompetenser så visas fler.</span> <span id="kc-thin" hidden></span> <span id="kc-new" hidden></span></p>
+            <svg class="kc-map" id="kc-map" viewBox="0 0 1100 860" role="img" aria-label="Karta: du i mitten och närliggande yrken runt om, närmare mitten ju mer du redan kan"></svg>
+            <div class="kc__legend" id="kc-legend">
+              <span><i class="kc__ring"></i>Närmare mitten: mer av yrket har du</span>
+              <span class="kc__lg-sw"><i class="kc__sw o-high"></i>Stora jobbmöjligheter</span>
+              <span class="kc__lg-sw"><i class="kc__sw o-mid"></i>Medelstora</span>
+              <span class="kc__lg-sw"><i class="kc__sw o-low"></i>Små</span>
+              <span class="kc__lg-sw" data-k="unknown" hidden><i class="kc__sw o-unknown"></i>Prognos saknas</span>
+              <span data-k="flow" hidden><i class="kc__flow"></i>Vanligt yrkesbyte</span>
+              <span data-k="stone" hidden><i class="kc__stone"></i>Kvar att lära</span>
+              <span data-k="far" hidden><i class="kc__stone kc__stone--far"></i>Kvar att lära, nytt område för dig</span>
+              <span data-k="goal" hidden><i class="kc__goalmark"></i>Målyrke</span>
+              <span data-k="new" hidden><i class="kc__newmark"></i>Nytt på kartan</span>
+              <span data-k="lock" hidden><svg class="kc__lock" viewBox="-7 -7 14 14" aria-hidden="true"><rect x="-4" y="-1" width="8" height="6" rx="1.2" stroke="none"/><path d="M-2.4 -1v-1.6a2.4 2.4 0 0 1 4.8 0v1.6" fill="none" stroke-width="1.5"/></svg>Kräver behörighet</span>
             </div>
             <ol class="kc__list" id="kc-list"></ol>
           </div>
-          <aside class="kc__side" id="kc-card" aria-live="polite"></aside>
+          <div class="kc__side"><aside class="kc__card" id="kc-card" aria-live="polite"></aside></div>
         </div>
       </div>
     </div>
@@ -501,9 +595,9 @@ main > .hero { z-index: 3; }
                 </div>
                 <div class="ui-search__group">Yrken</div>
                 <ul class="ui-search__list" data-search-list>
-                  <li class="ui-search__row is-sel"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 13.5c.6-2.6 2.4-4 4.5-4s3.9 1.4 4.5 4"/></svg></span><span class="ui-search__t"><b>System</b>utvecklare</span><span class="ui-search__m">2512</span></li>
-                  <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 13.5c.6-2.6 2.4-4 4.5-4s3.9 1.4 4.5 4"/></svg></span><span class="ui-search__t">Systemtestare</span><span class="ui-search__m">2512</span></li>
-                  <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 13.5c.6-2.6 2.4-4 4.5-4s3.9 1.4 4.5 4"/></svg></span><span class="ui-search__t">Systemanalytiker</span><span class="ui-search__m">2512</span></li>
+                  <li class="ui-search__row is-sel"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 13.5c.6-2.6 2.4-4 4.5-4s3.9 1.4 4.5 4"/></svg></span><span class="ui-search__t"><b>System</b>utvecklare</span><span class="ui-search__m"></span></li>
+                  <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 13.5c.6-2.6 2.4-4 4.5-4s3.9 1.4 4.5 4"/></svg></span><span class="ui-search__t">Systemtestare</span><span class="ui-search__m"></span></li>
+                  <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 13.5c.6-2.6 2.4-4 4.5-4s3.9 1.4 4.5 4"/></svg></span><span class="ui-search__t">Systemanalytiker</span><span class="ui-search__m"></span></li>
                 </ul>
               </div>
             </div></div>
@@ -537,8 +631,8 @@ main > .hero { z-index: 3; }
             <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:360px;--ax:max(24px, 50% - 180px);--ay:calc(100% - 196px);--ay-sm:calc(100% - 196px)">
               <div class="ui ui-notify" data-ui="notify">
                 <ul class="ui-notify__list" data-notify-list>
-                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 11l3.5-3.5 2.5 2.5L13 6"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Molntekniker, nära</span><span class="ui-note__body">Lär dig Python och Linux</span></span></li>
-                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 11l3.5-3.5 2.5 2.5L13 6"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Systemanalytiker, nära</span><span class="ui-note__body">Tre kompetenser till, bland annat Python</span></span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 11l3.5-3.5 2.5 2.5L13 6"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Molntekniker, nära</span><span class="ui-note__body">Python och Linux kvar att lära</span></span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 11l3.5-3.5 2.5 2.5L13 6"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Systemanalytiker, nära</span><span class="ui-note__body">Python är en av dem som är kvar</span></span></li>
                   <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 11l3.5-3.5 2.5 2.5L13 6"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Lösningsarkitekt, nära</span><span class="ui-note__body">TypeScript, JavaScript och C#</span></span></li>
                 </ul>
               </div>
@@ -556,13 +650,14 @@ main > .hero { z-index: 3; }
           <h2 id="faq-h">Frågor</h2>
           <p class="t-lead kc-hide-sm">Det folk brukar fråga om kartan, matchningen och datan.</p>
         </div>
-        <div class="faq span-6 start-7">
-          <div class="faq__item"><h3>Vem är kartan till för?</h3><p>Dig som funderar på att byta yrke, och vägledare som behöver ett underlag i samtalet.</p></div>
-          <div class="faq__item"><h3>Hur räknas matchningen?</h3><p>Varje yrke har en profil med 15 kompetenser. Den väger ihop yrkets egna annonser, annonserna för de yrken som liknar det mest, yrkesgruppens annonser och Arbetsförmedlingens kompetenslista för yrket. Ju fler egna annonser, desto mer styr de. Allmänna kompetenser som många yrken delar, till exempel försäljning och AI, väger mindre än ovanliga. Matchningen är den andel av profilen du täcker. Den är en uppskattning ur annonser, så sidan visar den i ord och som en ring, inte som ett procenttal: mycket nära betyder minst 70 procent av profilen, nära minst 45 och en bit bort minst 20. Vilka yrken som visas beror också på hur lika yrkena är i Arbetsförmedlingens jämförelse av historiska annonser och på vilka yrken yrkesregistret räknar som utbytbara mot ditt. För yrken som saknas i den jämförelsen används i stället hur lika yrkenas kompetenslistor är. Yrken som hör till samma yrke i den europeiska klassificeringen ESCO räknas också som lika. Kompetenser du har utöver ditt eget yrkes räknas en gång till, och har du minst två som ett annat yrke frågar efter hålls två av kartans åtta platser åt sådana yrken.</p></div>
-          <div class="faq__item"><h3>Hur aktuella är siffrorna?</h3><p>Annonserna hämtades från Platsbanken den 1 dec 2026 och prognoserna kommer från Yrkesbarometern 2026. Datan uppdateras varje vecka. Som bas finns också 257 943 äldre annonser från april–september 2026. De väger hälften så tungt som dagens. Lönerna är SCB:s för 2025.</p></div>
-          <div class="faq__item"><h3>Sparas det jag markerar?</h3><p>Nej. Allt stannar i din webbläsare. Lediga jobb och utbildningar hämtas från Arbetsförmedlingen först när du ber om dem.</p></div>
-          <div class="faq__item"><h3>Kan jag börja utan ett yrke?</h3><p>Ja. Välj Börja med det du kan i första steget, markera dina kompetenser och sätt upp till tre målyrken på kartan. Väljer du ett yrke senare följer det du har markerat med.</p></div>
-          <div class="faq__item"><h3>Vilka yrken finns med?</h3><p>Alla 21 yrkesområden i Arbetsförmedlingens taxonomi. Yrken med få annonser lutar sig mer mot yrkesgruppens annonser och Arbetsförmedlingens kompetenslista, och markeras som osäkra när underlaget är litet.</p></div>
+        <div class="kc-faq span-6 start-7">
+          <details name="kc-faq" open><summary><h3>Vem är kartan till för?</h3></summary><p>Dig som funderar på att byta yrke, och vägledare som behöver ett underlag i samtalet.</p></details>
+          <details name="kc-faq"><summary><h3>Hur räknas matchningen?</h3></summary><p>Varje yrke har en profil med 15 kompetenser, vägd ur yrkets egna annonser, annonserna för liknande yrken, yrkesgruppens annonser och Arbetsförmedlingens kompetenslista. Ju fler egna annonser, desto mer styr de. Allmänna kompetenser som många yrken delar väger mindre än ovanliga. Matchningen är den andel av profilen du täcker. Den är en uppskattning, så sidan visar den i ord: mycket nära betyder minst 70 procent, nära minst 45 och en bit bort minst 20.</p></details>
+          <details name="kc-faq"><summary><h3>Vilka yrken hamnar på kartan?</h3></summary><p>De åtta som ligger närmast. Utöver matchningen räknas hur lika yrkena är i Arbetsförmedlingens jämförelse av historiska annonser, vilka yrken yrkesregistret räknar som utbytbara mot ditt och vilka som hör till samma yrke i den europeiska klassificeringen ESCO. Saknas ett yrke i jämförelsen används hur lika kompetenslistorna är. Det du kan utöver ditt eget yrke räknas en gång till. Yrken som kommer in den vägen får minst två av kartans platser och högst hälften, så att yrkena närmast ditt eget ligger kvar.</p></details>
+          <details name="kc-faq"><summary><h3>Hur aktuella är siffrorna?</h3></summary><p>Annonserna hämtades från Platsbanken den 1 dec 2026 och prognoserna kommer från Yrkesbarometern 2026. Datan uppdateras varje vecka. Som bas finns också 257 943 äldre annonser från april–september 2026. De väger hälften så tungt som dagens. Lönerna är SCB:s för 2025.</p></details>
+          <details name="kc-faq"><summary><h3>Sparas det jag markerar?</h3></summary><p>Nej. Allt stannar i din webbläsare. Lediga jobb och utbildningar hämtas från Arbetsförmedlingen först när du ber om dem.</p></details>
+          <details name="kc-faq"><summary><h3>Kan jag börja utan ett yrke?</h3></summary><p>Ja. Välj Börja med det du kan i första steget, markera dina kompetenser och sätt upp till tre målyrken på kartan. Väljer du ett yrke senare följer det du har markerat med.</p></details>
+          <details name="kc-faq"><summary><h3>Vilka yrken finns med?</h3></summary><p>Alla 21 yrkesområden i Arbetsförmedlingens taxonomi. Yrken med få annonser lutar sig mer mot yrkesgruppens annonser och Arbetsförmedlingens kompetenslista, och markeras som osäkra när underlaget är litet.</p></details>
         </div>
       </div>
     </div>
@@ -624,14 +719,19 @@ main > .hero { z-index: 3; }
   const KV_W = 0.5, ESCO_W = 0.8;  // how much likeness between two jobs' skill lists counts beside Arbetsförmedlingen's likeness from ads (see DS.similar)
   const DS = (c => {
     // build.py packar datan (index i stället för id, andelar i promille); här packas den upp igen
-    const pairs = a => { const out = []; for (let i = 0; i < a.length; i += 2) out.push({ skillId: c.s[a[i]][0], share: Math.abs(a[i + 1]) / 1000, kv: a[i + 1] < 0 }); return out; };
-    const lists = o => Object.fromEntries(Object.entries(o || {}).map(([i, a]) => [c.o[i][0], a.map(x => c.s[x][0])]));
+    // "KBT" and "Kognitiv beteendeterapi" are two concepts in the taxonomy and one skill to a reader. The short one is folded
+    // into the long one in every profile and list, so it is counted, shown and simulated once
+    const same = new Map([["KBT", "Kognitiv beteendeterapi"]].map(([z, a]) => [c.s.find(x => x[1] === z)?.[0], c.s.find(x => x[1] === a)?.[0]]).filter(p => p[0] && p[1]));
+    const fold = out => { for (const [z, a] of same) { const i = out.findIndex(x => x.skillId === z); if (i < 0) continue; const main = out.find(x => x.skillId === a);
+      if (main) { main.share = Math.min(1, main.share + out[i].share); main.kv = main.kv && out[i].kv; out.splice(i, 1); } else out[i].skillId = a; } return out; };
+    const pairs = a => { const out = []; for (let i = 0; i < a.length; i += 2) out.push({ skillId: c.s[a[i]][0], share: Math.abs(a[i + 1]) / 1000, kv: a[i + 1] < 0 }); return fold(out); };
+    const lists = o => Object.fromEntries(Object.entries(o || {}).map(([i, a]) => [c.o[i][0], [...new Set(a.map(x => same.get(c.s[x][0]) || c.s[x][0]))]]));
     const map = (o, key) => Object.fromEntries(Object.entries(o).map(([i, a]) => [key(+i), pairs(a)]));
     return {
       groups: c.g.map(g => ({ id: g[0], label: g[1], ssyk: g[2], adsAnalyzed: g[3], field: c.f[g[4]] || "" })),
       occupations: c.o.map(o => ({ id: o[0], label: o[1], groupId: c.g[o[2]][0], adCount: o[3], hist: o[5] || 0, substitutes: (o[4] || []).map(x => ({ id: c.o[x[0]][0], pct: x[1] })) })),
       wages: c.wg || {}, wageYear: c.wy || null, histW: c.ha == null ? 0.5 : c.ha, replaced: Object.fromEntries(Object.entries(c.rp || {}).map(([i, a]) => [c.o[i][0], a])),
-      skills: c.s.map(x => ({ id: x[0], label: x[1], headline: c.h[x[2]], w: (x[3] ?? 100) / 100 })),
+      skills: c.s.map(x => ({ id: x[0], label: x[1], headline: c.h[x[2]], w: (x[3] ?? 100) / 100 })), folded: same,
       groupSkills: map(c.gs, i => c.g[i][0]), occSkills: map(c.os, i => c.o[i][0]),
       regulated: lists(c.r), formal: lists(c.fm), more: lists(c.mo),
       transitions: new Map(Object.entries(c.t || {}).map(([i, a]) => [c.o[i][0], new Set(a.map(x => c.o[x][0]))])),
@@ -691,12 +791,14 @@ main > .hero { z-index: 3; }
     const total = prof.reduce((a, x) => a + wt(x), 0);
     const have = prof.filter(x => mine.has(x.skillId)), miss = prof.filter(x => !mine.has(x.skillId));
     const cov = have.reduce((a, x) => a + wt(x), 0), bridge = []; let acc = cov;
-    for (const m of miss) { if (!total || acc / total >= TARGET) break; bridge.push(m); acc += wt(m); }
     // a profile that two or three skills carry cannot say that a job is very near: the match is scaled down as if the missing
     // rows were unknown. spread() is how many skills the weight is really spread over, so a long profile where "Försäljning"
     // and "Coaching" hold 85 % counts as short too (a recruiter was 94 % a market seller)
     const full = prof.length ? Math.min(1, spread(prof) / MIN_PROF) : 1;
-    return { score: total ? cov / total * full : 0, have, miss, bridge, total };
+    // bridge: what is left until the job is "very near", counted on the same scaled match as the words on the card.
+    // reach: whether that can be reached at all (a narrow profile cannot; then everything missing is left)
+    for (const m of miss) { if (!total || acc / total * full >= TARGET) break; bridge.push(m); acc += wt(m); }
+    return { score: total ? cov / total * full : 0, have, miss, bridge, total, reach: Boolean(total) && acc / total * full >= TARGET - 0.005 };
   }
   // The match is an estimate from ads, so it is told in words and counts, not percentages: how near a job lies, and how
   // many of its commonest skills you have. EXACT = true brings the percentages back everywhere
@@ -717,7 +819,7 @@ main > .hero { z-index: 3; }
   // a likeness that rests on classification alone (no ads behind it), esco that it came from here
   for (const [id, list] of DS.esco) { const m = DS.similar.get(id) || DS.similar.set(id, new Map()).get(id);
     for (const [k, w] of list) { const e = m.get(k), sim = ESCO_W * w; if (!e) m.set(k, { sim, flow: false, kv: true, esco: true }); else if (sim > e.sim) e.sim = sim; } }
-  const SIM_W = 1, EXTRA_W = 1, SUB_W = 0.5, THIN_KIN = 0.3, THIN_AWAY = 0.1, OPEN_N = 2;  // OPEN_N: places on the map kept for jobs that the skills you have beyond your own occupation open
+  const SIM_W = 1, EXTRA_W = 1, SUB_W = 0.5, THIN_KIN = 0.3, THIN_AWAY = 0.1, OPEN_N = 2, OPEN_MAX = 4;  // OPEN_N: places on the map kept for jobs that the skills you have beyond your own occupation open
   // what belongs to an occupation: its whole stored profile, the extra skills offered for it and its formal requirements.
   // A skill you have ticked beyond that says something the occupation alone does not. It counts once more in the order,
   // so that a new skill leads to new jobs: without it three added skills change one job in eight, with it three
@@ -737,9 +839,10 @@ main > .hero { z-index: 3; }
   const isFar = (S, id) => S.me !== NONE && !around(S.me).has(id) && !(S.also || []).some(a => around(a).has(id));
   // the education an occupation group usually asks for, by SCB's classification (SSYK 2012, the first digit). Managers and the military have none
   const LEVEL = { 2: 4, 3: 3, 4: 2, 5: 2, 6: 2, 7: 2, 8: 2, 9: 1 }, level = g => LEVEL[String(g.ssyk).charAt(0)] || 0;
+  const upFrom = (S, g) => { const mine = occs.get(S.me), a = mine && mine.groupId ? level(groups.get(mine.groupId)) : 0; return Boolean(a && level(g) > a); };
   const LEVEL_T = { 4: "högskoleutbildning på minst tre år", 3: "eftergymnasial utbildning på två till tre år", 2: "gymnasieutbildning", 1: "kort utbildning eller introduktion" };
   function rank(S) {
-    const me = occs.get(S.me), subs = new Map(subBy.get(me.id) || []), out = [], moves = DS.transitions.get(me.id), hm = home(me.id), also = S.also || [], goals = S.goals || [];
+    const me = occs.get(S.me), subs = new Map(subBy.get(me.id) || []), out = [], moves = DS.transitions.get(me.id), hm = home(me.id), also = S.also || [], goals = [...(S.goals || []), ...(S.step ? [S.step.id] : [])];  // a step you are looking at lies on the map like a goal, but is not one
     // jobs like your own, and like any other occupation you have said you have had
     for (const x of me.substitutes) subs.set(x.id, Math.max(x.pct, subs.get(x.id) || 0));
     // (and a job that no source names, from another occupation field, that nothing you have added yourself opens, goes a little
@@ -761,7 +864,7 @@ main > .hero { z-index: 3; }
       if ((sub || (near && near.kv)) && !(near && !near.kv) && !goal && !thin && !r.have.length) continue;  // substitutable or alike on paper, but nothing in common with what you have marked
       if (!kin && (r.score < MIN_SCORE || (r.have.length < 2 && p.length >= 2 && !trans))) continue;  // one shared skill (often "Försäljning") does not make a job nearby
       const bb = DS.barometer[g.ssyk], own = r.have.filter(x => !hm.has(x.skillId)), extra = r.total ? own.reduce((a, x) => a + wt(x), 0) / r.total : 0;
-      out.push({ o, g, ...r, trans, need, extra, own: own.map(x => x.skillId), formal: (DS.formal[o.id] || []).filter(id => !S.mine.has(id)), near: Boolean(near), kin, via: near ? near.via : null, kv: Boolean(near && near.kv), esco: Boolean(near && near.esco), goal, far: r.miss.filter(x => isFar(S, x.skillId)).map(x => x.skillId), key: (thin && (near || sub) ? THIN_KIN : 0) - (thin && !kin && g.field !== mf && own.length < 2 ? THIN_AWAY : 0) + r.score + EXTRA_W * extra + Math.max(near ? SIM_W * near.sim : 0, SUB_W * sub / 100, trans ? 0.12 : 0) - (need.length ? 0.15 : 0), subst: subs.get(o.id) ?? null, b: bb ? (bb[S.lan] || bb["00"] || null) : null });
+      out.push({ o, g, ...r, trans, need, extra, up: upFrom(S, g), own: own.map(x => x.skillId), formal: (DS.formal[o.id] || []).filter(id => !S.mine.has(id)), near: Boolean(near), kin, via: near ? near.via : null, kv: Boolean(near && near.kv), esco: Boolean(near && near.esco), goal, far: r.miss.filter(x => isFar(S, x.skillId)).map(x => x.skillId), key: (thin && (near || sub) ? THIN_KIN : 0) - (thin && !kin && g.field !== mf && own.length < 2 ? THIN_AWAY : 0) + r.score + EXTRA_W * extra + Math.max(near ? SIM_W * near.sim : 0, SUB_W * sub / 100, trans ? 0.12 : 0) - (need.length ? 0.15 : 0), subst: subs.get(o.id) ?? null, b: bb ? (bb[S.lan] || bb["00"] || null) : null });
     }
     // yrken utan egen profil delar yrkesgruppens: visa bara ett per grupp, annars fylls kartan av likadana
     const best = new Map();
@@ -772,7 +875,15 @@ main > .hero { z-index: 3; }
     }
     // the order, not the percentage: a job like your own counts for more than its skill overlap alone, and a job
     // behind a licence you lack for a little less, so the eight on the map are jobs you can realistically reach
-    const res = out.filter(m => ownAds(m.o) || m.kin || best.get(m.o.groupId) === m).sort((a, b) => b.key - a.key || (b.subst || 0) - (a.subst || 0));
+    const all = out.filter(m => ownAds(m.o) || m.kin || best.get(m.o.groupId) === m).sort((a, b) => b.key - a.key || (b.subst || 0) - (a.subst || 0));
+    // what you can beyond your own occupation may take half the map, not all of it. One or two skills from another field (sales,
+    // for a payroll administrator) used to replace nearly every one of the occupation's own neighbours. Now the nearest of them
+    // stay, and the jobs that an addition of yours is part of come in beside them. With too few other jobs to fill the map
+    // nothing is held back (someone without an occupation has only additions)
+    const opened1 = m => !m.goal && !m.kin && m.own.length >= 1, keep = [], held = []; let nOpen = 0;
+    for (const m of all) { if (keep.length < N_MAP && opened1(m) && nOpen >= OPEN_MAX) { held.push(m); continue; } if (keep.length < N_MAP && opened1(m)) nOpen++; keep.push(m); }
+    const at = held.length && keep.length >= N_MAP ? new Map(all.map((m, i) => [m, i])) : null;
+    const res = at ? [...keep.slice(0, N_MAP), ...[...held, ...keep.slice(N_MAP)].sort((a, b) => at.get(a) - at.get(b))] : all;
     // a goal that would not make the map on its own takes one of the last places on it
     // and so do the jobs that what you can beyond your own occupation opens (two such skills or more): jobs like your own
     // would otherwise fill the map however many skills from another field you add
@@ -786,29 +897,38 @@ main > .hero { z-index: 3; }
       opened.push(pick); for (const id of pick.own) seen.add(id);
     }
     const late = [...opened, ...rest.filter(m => m.goal)], bumped = []; if (!late.length) return res;
-    for (const spare of [m => !m.goal && !opens(m), m => !m.goal])
+    // (with half the map already taken by jobs that your additions brought in, one of those gives way first)
+    for (const spare of [...(top.filter(opened1).length >= OPEN_MAX ? [opened1] : []), m => !m.goal && !opens(m), m => !m.goal])
       for (let i = top.length - 1; i >= 0 && bumped.length < late.length; i--) if (spare(top[i])) bumped.unshift(top.splice(i, 1)[0]);
     bumped.sort((a, b) => res.indexOf(a) - res.indexOf(b));
     return [...top, ...late, ...bumped, ...rest.filter(m => !late.includes(m))];
   }
 
+  // the jobs on the map, in the order the map shows them: the nearest first. The list and the previews use the same order
+  const onMap = ranked => ranked.slice(0, N_MAP).sort((a, b) => b.score - a.score || b.key - a.key);
   const near = (from, to) => from + ((((to - from) % TAU) + TAU + Math.PI) % TAU) - Math.PI;  // the same angle, reached the short way round
   // a long job name goes on two lines, broken after a slash, a space or a hyphen
   const SUFFIX = /(utvecklare|arkitekt|tekniker|ingenjör|analytiker|administratör|förvaltare|specialist|ansvarig|designer|konsult|strateg|samordnare|testare|programmerare|ledare|chef|säljare|sjuksköterska|sköterska|assistent|biträde|arbetare|handläggare|montör|operatör|förare|lärare|läkare|mekaniker|reparatör|inspektör|rådgivare|vårdare|terapeut|pedagog|kommunikatör|planerare|ekonom|sekreterare|elektriker|förmedlare|utredare|vägledare|maskinist|personal)$/;
   function splitName(label, n = 19) {
     if (label.length <= n - 1) return [label];
-    let i = [label.indexOf("/") + 1, label.lastIndexOf(" ", n - 1) + 1, label.lastIndexOf("-", n - 2) + 1].find(k => k > 3 && k <= n);
+    const sl = label.indexOf("/") + 1;  // a name in two halves breaks at the slash, even when the first half runs a little long
+    let i = sl > 3 && sl <= n + 3 ? sl : [label.lastIndexOf(" ", n - 1) + 1, label.lastIndexOf("-", n - 2) + 1].find(k => k > 3 && k <= n);
+    if (!i && sl > 3) return [trunc(label.slice(0, sl - 1), n) + (sl - 1 <= n ? "/" : ""), trunc(label.slice(sl), n)];  // two long halves: each on its own line
     if (!i) { const m = label.match(SUFFIX); if (m && m.index > 3) return [trunc(label.slice(0, m.index) + "-", n), m[0]]; return [trunc(label, n)]; }
     return [label.slice(0, i).trim(), trunc(label.slice(i).trim(), n)];
   }
   // text and dots are drawn larger when the map is shown small, so a name is never under about 11 px on screen
-  const mapFs = svg => { const k = svg.clientWidth / 1100; return k ? Math.min(1.35, Math.max(1, Math.round((11.2 / (16 * k)) * 20) / 20)) : 1; };
+  const mapFs = svg => { const k = Math.min(svg.clientWidth / 1100, (svg.clientHeight || 1e6) / 860); return k ? Math.min(1.35, Math.max(1, Math.round((12.5 / (16 * k)) * 20) / 20)) : 1; };
   const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   // the words under a job: how many skills are left. The stones on the course show the same number, and the card names them
   // a licence, a degree or a trade certificate is not something you pick up along the way: it is never one of the skills "left"
   const open = m => b => !m.need.includes(b.skillId) && !m.formal.includes(b.skillId);
   const left = m => m.bridge.filter(open(m)).length, farLeft = m => m.bridge.filter(open(m)).filter(b => m.far.includes(b.skillId)).length;
-  const subOf = m => m.need.length ? "kräver behörighet" : left(m) ? `${left(m)} ${left(m) > 1 ? "kompetenser" : "kompetens"} kvar` : "redo att söka";
+  const higher = m => Boolean(m.up);  // the job's group usually asks for a longer education than your own (set in rank)
+  const hurdle = m => m.formal.length > 0 || higher(m);
+  // the words under a job on the map. They count in the label's width when names are placed, so they stay under 19 characters:
+  // a longer text pushed names on the left side inward, onto other names (found by collide.js)
+  const subOf = m => m.need.length ? "kräver behörighet" : m.formal.length ? "utbildningskrav" : left(m) ? `${left(m)} kvar att lära` : higher(m) ? "högre utbildning" : m.score >= TARGET - 0.005 ? "redo att söka" : "";
 
   // the map. You are in the middle. The jobs sit in ranked order clockwise from one o'clock, and nearer the middle the more
   // of the job you already have: the scale zooms in on the jobs shown, and the rings carry the percentages. A line runs
@@ -840,7 +960,7 @@ main > .hero { z-index: 3; }
     const meName = mk("text", { class: "me-name", y: 62, "text-anchor": "middle" }, gMe);
     const msg = mk("text", { class: "msg", x: CX, y: CY + 116, "text-anchor": "middle" }, svg);
     const nodes = new Map(), rings = new Map(), anims = new Set(), needle = { cur: { a: A0, r: 0, o: 0 } };
-    let stones = [], raf = 0, lastMe = null, lastSel = null, sc = null, axis = Math.PI / 2, big = 1;
+    let stones = [], raf = 0, lastMe = null, lastSel = null, sc = null, axis = Math.PI / 2, big = 1, slots = new Map();
 
     // every moving thing has `cur`, the numbers it is drawn from. go() glides them to new values from wherever they are
     function go(it, to, dur, delay, done) {
@@ -901,7 +1021,14 @@ main > .hero { z-index: 3; }
     }
 
     return function update(S, ranked) {
-      const me = occs.get(S.me), top = ranked.slice(0, N_MAP).sort((a, b) => b.score - a.score || b.key - a.key), n = top.length, mob = small.matches, restart = lastMe !== S.me;
+      const me = occs.get(S.me), sorted = onMap(ranked), n = sorted.length, mob = small.matches, restart = lastMe !== S.me;
+      // a job keeps its place around you for as long as it stays on the map, so a change moves only what it changes:
+      // a job you learn something for moves inward along its own line, and new jobs take the places that were left.
+      // A new occupation of your own, or a new visit to the map, lays the jobs out afresh, nearest first
+      if (restart || update.reset || slots.size !== n) slots = new Map(sorted.map((m, i) => [m.o.id, i]));
+      else { const free = new Set(sorted.map((_, i) => i)), next = new Map(); for (const m of sorted) if (slots.has(m.o.id)) { next.set(m.o.id, slots.get(m.o.id)); free.delete(slots.get(m.o.id)); }
+        const left = [...free]; for (const m of sorted) if (!next.has(m.o.id)) next.set(m.o.id, left.shift()); slots = next; }
+      update.reset = false; const top = [...sorted].sort((a, b) => slots.get(a.o.id) - slots.get(b.o.id));
       const fs = live && !mob ? mapFs(svg) : 1, nmax = fs > 1.15 ? 16 : 19;
       lastMe = S.me; big = mob ? 1.42 : fs; update.fs = fs; svg.style.setProperty("--fs", fs);
       if (live) svg.setAttribute("viewBox", mob ? "150 30 800 800" : "0 0 1100 860");  // a phone shows the jobs without their names, so the circle can fill the width
@@ -951,7 +1078,7 @@ main > .hero { z-index: 3; }
         rings.get(p).t.classList.toggle("hide", off); if (!off) taken.push(box); }  // a percentage gives way to a job that sits on it
       meName.classList.toggle("hide", dots.some(d => hit(d, [CX - meW / 2, CY + 44 * fs, CX + meW / 2, CY + 68 * fs])));
       tgt.forEach((t, i) => {
-        const m = t.m, id = m.o.id, lines = splitName(m.o.label, nmax), two = lines.length > 1, y1 = (two ? -4 : 5) * fs, yEnd = y1 + (two ? 18 : 0) * fs, sub = subOf(m), lx = LX * fs;
+        const m = t.m, id = m.o.id, lines = splitName(m.o.label, nmax), two = lines.length > 1, y1 = (two ? -4 : 5) * fs, yEnd = y1 + (two ? 18 : 0) * fs, sub = subOf(m), lx = (LX + (m.goal ? 7 : 0)) * fs;  // a goal's dashed ring reaches further out
         const w = Math.max(...lines.map(l => l.length * 8.6), sub.length * 7.2) * fs;
         let ly = 0, side = t.side;
         if (!mob) {
@@ -1023,10 +1150,10 @@ main > .hero { z-index: 3; }
   // hero: the product as it opens, held still
   {
     const S = { me: startId, mine: initMine(startId), lan: "00", sel: null, hover: null };
-    const ranked = rank(S); S.sel = ranked[0]?.o.id;
+    const ranked = rank(S); S.sel = onMap(ranked)[0]?.o.id;
     Orbit(document.getElementById("hw-map"), false)(S, ranked);
     document.getElementById("hw-title").textContent = occs.get(startId).label;
-    document.getElementById("hw-list").innerHTML = `<div class="q">Närliggande yrken</div>` + ranked.slice(0, 3).map((m, i) => `<div class="t${i === 0 ? " is-on" : ""}"><b>${esc(m.o.label)}</b><em>${amount(m)}</em><span>${m.bridge.length ? `${m.bridge.length} kompetenser till` : "redo att söka"}</span></div>`).join("");
+    document.getElementById("hw-list").innerHTML = `<div class="q">Närliggande yrken</div>` + onMap(ranked).slice(0, 3).map((m, i) => `<div class="t${i === 0 ? " is-on" : ""}"><b>${esc(m.o.label)}</b><em>${amount(m)}</em><span>${m.bridge.length ? `${m.bridge.length} kompetens${m.bridge.length > 1 ? "er" : ""} kvar` : "redo att söka"}</span></div>`).join("");
   }
 
 
@@ -1047,8 +1174,8 @@ main > .hero { z-index: 3; }
   function wordScore(q, t) {
     if (t.startsWith(q)) return 1;
     if (q.length >= 3 && t.includes(q)) return 0.85;
-    if (q.length < 3) return 0;
-    const allow = q.length <= 4 ? 1 : q.length <= 8 ? 2 : 3;
+    if (q.length < 3 || q[0] !== t[0]) return 0;  // a slip of the hand seldom hits the first letter; without this "Kundservice" gave "Pumpservice"
+    const allow = q.length <= 3 ? 0 : q.length <= 9 ? 1 : 2;  // one slip in a word, two in a long one: more gave "Stenarbete" for "Samarbete"
     const d = Math.min(edits(q, t), edits(q, t.slice(0, q.length)), edits(q, t.slice(0, q.length + 1)));
     return d <= allow ? 0.72 - 0.1 * d : 0;
   }
@@ -1078,7 +1205,7 @@ main > .hero { z-index: 3; }
 
   // one combobox: type, see up to eight suggestions, move with the arrow keys, pick with Enter or a click
   // `inline` keeps the list open in the page (step 1), instead of floating under the field
-  function Finder({ input, list, items, onPick, meta, aside, empty, emptyTitle, keepValue, inline }) {
+  function Finder({ input, list, items, onPick, meta, aside, empty, emptyTitle, keepValue, inline, clear }) {
     let shown = [], active = -1, n = 0;
     const id = input.id + "-opt";
     const pinned = () => Boolean(inline && inline());
@@ -1107,9 +1234,9 @@ main > .hero { z-index: 3; }
       if (e.key === "ArrowDown") { e.preventDefault(); list.hidden ? draw() : move(1); }
       else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
       else if (e.key === "Enter") { if (!list.hidden && active >= 0) { e.preventDefault(); pick(active); } }
-      else if (e.key === "Escape") { if (pinned()) { input.value = ""; draw(); return; } open(false); if (keepValue) input.value = keepValue(); }
+      else if (e.key === "Escape") { if (pinned()) { input.value = ""; draw(); return; } open(false); if (keepValue) input.value = keepValue(); else if (clear) input.value = ""; }
     });
-    input.addEventListener("blur", () => setTimeout(() => { if (pinned() || document.activeElement === input) return; open(false); if (keepValue) input.value = keepValue(); }, 120));
+    input.addEventListener("blur", () => setTimeout(() => { if (pinned() || document.activeElement === input) return; open(false); if (keepValue) input.value = keepValue(); else if (clear) input.value = ""; }, 120));
     list.addEventListener("mousedown", e => { const li = e.target.closest(".kc-find__opt"); if (li) { e.preventDefault(); pick(Number(li.dataset.i)); } });
     return { draw };
   }
@@ -1117,11 +1244,14 @@ main > .hero { z-index: 3; }
   // the tool
   const $ = id => document.getElementById(id);
   // also: other occupations you have had, whose commonest skills came along. goals: up to three jobs you have set as goals
-  const S = { me: null, mine: new Set(), lan: "00", sel: null, hover: null, also: [], goals: [] }, MAX_GOALS = 3;
+  const S = { me: null, mine: new Set(), lan: "00", sel: null, hover: null, also: [], goals: [], step: null }, MAX_GOALS = 3;  // step: { id, to }, a step toward the goal "to" that you clicked in its card
   let ranked = [], shownScore = null, shownSel = null, step = 1, browse = null;
   // fresh: the jobs that came onto the map with your latest change, and what the change was. prev: the occupation you
   // had chosen before this one, so that what you ticked there can be brought along
   let fresh = new Set(), freshWhy = "", same = "", sameId = null, prev = null; const alsoGave = new Map();
+  // step 3 shows the skills you have ticked, and the rest of the profile on request. keep3: what you unticked there stays in
+  // view until you leave the step, so nothing vanishes under the pointer. picked: you have chosen a job on the map yourself
+  let allChips = false, keep3 = new Set(), picked = false, haveOpen = false;
   const topIds = () => ranked.slice(0, N_MAP).map(m => m.o.id);
   function change(fn, why, sid) {
     const before = new Set(topIds()); fn();
@@ -1139,9 +1269,10 @@ main > .hero { z-index: 3; }
   // used: how many occupations have the skill among their most common ones. A skill that no occupation asks for leads nowhere
   // on the map, so the search prefers the ones that are asked for and says which is which
   const used = new Map(); for (const o of DS.occupations) for (const x of profile(o)) used.set(x.skillId, (used.get(x.skillId) || 0) + 1);
-  const skillItems = DS.skills.map(s => ({ id: s.id, label: short(s.id), headline: s.headline, used: used.get(s.id) || 0, pop: 0, _w: index(short(s.id), [], [s.headline || ""]) }));
+  const aka = new Map(); for (const [z, a] of DS.folded) aka.set(a, [...(aka.get(a) || []), short(z)]);  // the folded name still finds the skill
+  const skillItems = DS.skills.filter(s => !DS.folded.has(s.id)).map(s => ({ id: s.id, label: short(s.id), headline: s.headline, used: used.get(s.id) || 0, pop: 0, _w: index(short(s.id), aka.get(s.id) || [], [s.headline || ""]) }));
   const popular = [...occItems].sort((x, y) => y.ads - x.ads);
-  const occOpts = { items: () => occItems, meta: it => esc(it.group), aside: it => (it.ads ? `${it.ads} annonser` : "") };
+  const occOpts = { items: () => occItems, meta: it => esc(it.group), aside: it => (it.ads ? `${it.ads} annons${it.ads > 1 ? "er" : ""}` : "") };
   const occFind = Finder({ ...occOpts, input: $("kc-occ"), list: $("kc-occ-list"), inline: () => step === 1, keepValue: () => (S.me ? occs.get(S.me).label : ""),
     emptyTitle: () => browse ? `Vanligast inom ${esc(browse.toLowerCase())}` : "Vanligast i annonserna. Skriv för att söka bland alla yrken.",
     empty: () => browse ? popular.filter(it => it.field === browse).slice(0, 12) : popular.slice(0, step === 1 ? 6 : 8),
@@ -1157,17 +1288,17 @@ main > .hero { z-index: 3; }
   $("kc-fields").onclick = e => { const b = e.target.closest("[data-field]"); if (!b) return; browse = browse === b.dataset.field ? null : b.dataset.field; $("kc-occ").value = ""; drawFields(); occFind.draw(); $("kc-occ-list").scrollTop = 0; };
   $("kc-occ").addEventListener("input", () => { if (browse) { browse = null; drawFields(); } });
   const myShare = id => { const me = occs.get(S.me); if (!me) return 0; return (DS.occSkills[me.id] || DS.groupSkills[me.groupId] || []).find(x => x.skillId === id)?.share; };
-  const skillFind = Finder({ input: $("kc-add"), list: $("kc-add-list"),
+  const skillFind = Finder({ clear: true, input: $("kc-add"), list: $("kc-add-list"),
     items: () => skillItems.map(it => ({ ...it, pop: (myShare(it.id) || 0) * 3 + (S.mine.has(it.id) ? -1 : 0) + Math.min(2, Math.log2(1 + it.used) / 3) })),
     emptyTitle: () => S.me === NONE ? "Vanligt i olika yrkesområden. Skriv för att söka bland alla kompetenser." : "Väger tungt i ditt yrkes profil och är inte markerade",
     empty: () => { const me = occs.get(S.me); if (!me) return []; return (S.me === NONE ? common() : DS.occSkills[me.id] || DS.groupSkills[me.groupId] || []).filter(x => !S.mine.has(x.skillId)).slice(0, 8).map(x => skillItems.find(it => it.id === x.skillId)).filter(Boolean); },
     meta: it => S.mine.has(it.id) ? "Du har den redan" : myShare(it.id) ? (EXACT ? `Vikt ${pct(myShare(it.id))} % i ditt yrkes profil` : "Finns i ditt yrkes profil") : it.used ? `Vanlig i ${num(it.used)} yrke${it.used > 1 ? "n" : ""}` : "Inte bland de vanligaste i något yrke",
-    onPick: it => { $("kc-add").value = ""; change(() => S.mine.add(it.id), short(it.id), it.id); skillFind.draw(); } });
+    onPick: it => { $("kc-add").value = ""; change(() => S.mine.add(it.id), short(it.id), it.id); if (step !== 3) skillFind.draw(); } });  // on the map the list closes, so it does not cover what the addition changed
   const others = () => occItems.filter(it => it.id !== S.me && !S.also.includes(it.id) && !S.goals.includes(it.id));
-  const alsoFind = Finder({ ...occOpts, items: others, input: $("kc-also"), list: $("kc-also-list"),
+  const alsoFind = Finder({ clear: true, ...occOpts, items: others, input: $("kc-also"), list: $("kc-also-list"),
     emptyTitle: "Vanligast i annonserna. Skriv för att söka bland alla yrken.", empty: () => popular.filter(it => it.id !== S.me && !S.also.includes(it.id)).slice(0, 6),
     onPick: it => { $("kc-also").value = ""; $("kc-also").blur(); addAlso(it.id); } });
-  const goalFind = Finder({ ...occOpts, items: others, input: $("kc-goal"), list: $("kc-goal-list"),
+  const goalFind = Finder({ clear: true, ...occOpts, items: others, input: $("kc-goal"), list: $("kc-goal-list"),
     emptyTitle: () => ranked.length > N_MAP ? "Yrken strax utanför kartan. Skriv för att söka bland alla yrken." : "Vanligast i annonserna. Skriv för att söka bland alla yrken.",
     empty: () => (ranked.length > N_MAP ? ranked.slice(N_MAP, N_MAP + 6).map(m => occItems.find(it => it.id === m.o.id)).filter(Boolean) : popular.filter(it => it.id !== S.me).slice(0, 6)),
     onPick: it => { $("kc-goal").value = ""; $("kc-goal").blur(); setGoal(it.id, true); } });
@@ -1188,7 +1319,7 @@ main > .hero { z-index: 3; }
     }
     return out.sort((a, b) => b.v - a.v || evid(b.o) - evid(a.o)).slice(0, 3).map(m => m.o);
   }
-  function setGoal(id, on) { S.goals = S.goals.filter(g => g !== id); if (on) { if (S.goals.length >= MAX_GOALS) S.goals.shift(); S.goals.push(id); S.sel = id; } fresh = new Set(); freshWhy = ""; same = ""; sameId = null; render(); }
+  function setGoal(id, on) { S.goals = S.goals.filter(g => g !== id); if (S.step && (S.step.id === id || S.step.to === id)) S.step = null; if (on) { if (S.goals.length >= MAX_GOALS) S.goals.shift(); S.goals.push(id); S.sel = id; picked = true; } fresh = new Set(); freshWhy = ""; same = ""; sameId = null; render(); refocus(); }
   $("kc-also-chips").onclick = e => { const a = e.target.closest("[data-also]"); if (a) { dropAlso(a.dataset.also); return; }
     if (e.target.closest("[data-prev]") && prev) { const p = prev; prev = null; p.also.filter(id => id !== S.me).forEach(id => addAlso(id, p.gave.get(id) || [])); addAlso(p.id, p.mine); } };
   $("kc-new").onclick = e => { const l = e.target.closest("[data-lead]"); if (l) setGoal(l.dataset.lead, true); };
@@ -1198,6 +1329,14 @@ main > .hero { z-index: 3; }
 
   const kr = n => String(Math.round(n / 100) * 100).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
   const wage = g => { const w = DS.wages[g.ssyk]; return w && w[0] ? `Medianlön i yrkesgruppen ${DS.wageYear || ""}: ${kr(w[0])} kr i månaden${w[1] && w[2] ? `, och åtta av tio har mellan ${kr(w[1])} och ${kr(w[2])} kr` : ""}. Källa: SCB.` : ""; };
+  const wageRow = g => { const w = DS.wages[g.ssyk]; return w && w[0] ? `<span title="Yrkesgruppens median. Källa: SCB:s lönestrukturstatistik${DS.wageYear ? " " + DS.wageYear : ""}">${kr(w[0])} kr i månaden</span><small>Median${w[1] && w[2] ? `. Åtta av tio: ${kr(w[1])}–${kr(w[2])} kr` : " i yrkesgruppen"}</small>` : ""; };
+  const OUT_S = { high: "Stora", mid: "Medelstora", low: "Små", unknown: "Prognos saknas" }, TR_S = { up: "väntas öka", down: "väntas minska", flat: "väntas vara oförändrade" };
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  // why a job is on the map, in a few words. The sources behind each reason are named under Frågor
+  const WHY0 = "Frågar efter det du har markerat";  // the reason every job on the map has; the card leaves it unsaid
+  const why = m => m.goal ? "Ditt målyrke" : m.trans ? "Vanligt yrkesbyte från ditt yrke" : m.subst ? (m.subst >= 50 ? "Räknas som utbytbart mot ditt yrke" : "Räknas som delvis utbytbart mot ditt yrke")
+    : m.near ? (m.via && m.via !== S.me ? `Liknar ${occs.get(m.via).label}, som du har lagt till` : m.esco ? "Samma yrke som ditt i den europeiska klassificeringen ESCO" : m.kv ? "Kompetenslistan liknar ditt yrkes" : "Liknar ditt yrke i annonserna")
+    : S.me !== NONE && m.own && m.own.length >= 2 ? `Du har ${m.own.length > 3 ? m.own.slice(0, 3).map(short).join(", ") + " med mera" : m.own.map(short).join(", ").replace(/, ([^,]*)$/, " och $1")} utöver ditt yrke` : WHY0;
   const OUT = { high: "Stora jobbmöjligheter", mid: "Medelstora jobbmöjligheter", low: "Små jobbmöjligheter", unknown: "Prognos saknas" };
   const TR = { up: "och de väntas öka på fem år", down: "och de väntas minska på fem år", flat: "och de väntas vara oförändrade på fem år" };
 
@@ -1212,13 +1351,12 @@ main > .hero { z-index: 3; }
   const jobs = new Map(), jobKey = id => id + "|" + S.lan;
   const platsbanken = o => "https://arbetsformedlingen.se/platsbanken/annonser?q=" + encodeURIComponent(o.label);
   function jobsHtml(o) {
-    const j = jobs.get(jobKey(o.id)), where = S.lan === "00" ? "hela landet" : LAN[S.lan], more = `<a class="kc__more" href="${platsbanken(o)}" target="_blank" rel="noopener">Sök i Platsbanken</a>`;
-    let body;
-    if (!j) body = `<p class="kc__note">${o.adCount ? `${o.adCount} ${o.adCount === 1 ? "annons" : "annonser"} i hela landet när datan hämtades.` : "Inga annonser för yrket när datan hämtades."}</p><div class="kc__jobs-row"><button type="button" class="kc__btn kc__btn--ghost" data-jobs="${o.id}">Visa aktuella jobb i ${esc(where)}</button>${more}</div>`;
-    else if (j.state === "wait") body = `<p class="kc__note">Hämtar från Arbetsförmedlingen …</p>`;
-    else if (j.state === "fail") body = `<p class="kc__note">Det gick inte att hämta jobben just nu.</p><div class="kc__jobs-row">${more}</div>`;
-    else body = `<p class="kc__note">${j.total ? `${j.total} ${j.total === 1 ? "annons" : "annonser"} i ${esc(where)} just nu.` : `Inga annonser i ${esc(where)} just nu.`}</p>${j.hits.length ? `<ul>${j.hits.map(h => `<li><a href="https://arbetsformedlingen.se/platsbanken/annonser/${encodeURIComponent(h.id)}" target="_blank" rel="noopener">${esc(h.headline)}<span>${esc([h.employer, h.place].filter(Boolean).join(" · "))}</span></a></li>`).join("")}</ul>` : ""}<div class="kc__jobs-row">${more}</div>`;
-    return `<div class="kc__jobs"><p class="kc__h4">Lediga jobb</p>${body}</div>`;
+    const j = jobs.get(jobKey(o.id)), where = S.lan === "00" ? "hela riket" : LAN[S.lan], more = `<a class="kc__more" href="${platsbanken(o)}" target="_blank" rel="noopener">Sök i Platsbanken</a>`;
+    if (!j) return "";
+    const body = j.state === "wait" ? `<p class="kc__note">Hämtar från Arbetsförmedlingen …</p>`
+      : j.state === "fail" ? `<p class="kc__note">Det gick inte att hämta jobben just nu. <button type="button" class="kc__textbtn" data-jobs="${o.id}">Försök igen</button></p><div class="kc__jobs-row">${more}</div>`
+      : `<p class="kc__note">${j.total ? `${j.total} ${j.total === 1 ? "ledig annons" : "lediga annonser"} i ${esc(where)} just nu.` : `Inga lediga annonser i ${esc(where)} just nu.`}</p>${j.hits.length ? `<ul>${j.hits.map(h => `<li><a href="https://arbetsformedlingen.se/platsbanken/annonser/${encodeURIComponent(h.id)}" target="_blank" rel="noopener">${esc(h.headline)}<span>${esc([h.employer, h.place].filter(Boolean).join(" · "))}</span></a></li>`).join("")}</ul>` : ""}<div class="kc__jobs-row">${more}</div>`;
+    return `<div class="kc__jobs" data-out="jobs"><p class="kc__h4">Lediga jobb</p>${body}</div>`;
   }
   // educations that lead to the job: fetched when you ask, from Arbetsförmedlingen's JobEd Connect, which matches
   // Skolverket's catalogue of educations to occupations. It still knows some occupations by the name they had before, so
@@ -1227,15 +1365,16 @@ main > .hero { z-index: 3; }
   const FORM = { yh: "yrkeshögskola", hs: "högskola", vuxgy: "komvux", vuxgr: "komvux", fhsk: "folkhögskola", "af arbetsmarknadsutbildning": "arbetsmarknadsutbildning", gy: "gymnasieskola" };
   const span = h => { const x = (h.eventSummary?.executions || []).find(e => e.start && e.end); if (!x) return ""; const mo = Math.round((new Date(x.end) - new Date(x.start)) / 2.63e9); return mo >= 21 ? `cirka ${Math.round(mo / 12)} år` : mo >= 11 ? "cirka ett år" : mo >= 2 ? `cirka ${mo} månader` : ""; };
   function edusHtml(o) {
-    const e = edus.get(o.id);
-    const body = !e ? `<div class="kc__jobs-row"><button type="button" class="kc__btn kc__btn--ghost" data-edus="${o.id}">Visa utbildningar som leder hit</button></div>`
-      : e.state === "wait" ? `<p class="kc__note">Hämtar från Arbetsförmedlingen …</p>` : e.state === "fail" ? `<p class="kc__note">Det gick inte att hämta utbildningarna just nu.</p>`
+    const e = edus.get(o.id); if (!e) return "";
+    const body = e.state === "wait" ? `<p class="kc__note">Hämtar från Arbetsförmedlingen …</p>` : e.state === "fail" ? `<p class="kc__note">Det gick inte att hämta utbildningarna just nu. <button type="button" class="kc__textbtn" data-edus="${o.id}">Försök igen</button></p>`
       : !e.hits.length ? `<p class="kc__note">Arbetsförmedlingens utbildningsmatchning har inga förslag för yrket.</p>`
-      : `<ul class="kc__edus">${e.hits.map(h => `<li><b>${esc(h.title)}</b><span>${esc([h.form, h.span, h.n > 1 ? `${h.n} anordnare` : h.provider, h.distance ? "på distans" : ""].filter(Boolean).join(" · "))}</span></li>`).join("")}</ul><p class="kc__note">Förslagen matchas automatiskt mot yrket ur Skolverkets utbildningskatalog. Kontrollera innehåll och behörighet hos anordnaren.</p>`;
-    return `<div class="kc__jobs"><p class="kc__h4">Utbildningar</p>${body}</div>`;
+      : `<ul class="kc__edus">${e.hits.map(h => `<li><b>${esc(h.title)}</b><span>${esc([h.form, h.span, h.n > 1 ? `${h.n} anordnare` : h.provider, h.distance ? "på distans" : ""].filter(Boolean).join(" · "))}</span></li>`).join("")}</ul><p class="kc__note">Arbetsförmedlingen matchar förslagen automatiskt mot yrket, ur Skolverkets utbildningskatalog. Kontrollera innehåll och behörighet hos anordnaren.</p>`;
+    return `<div class="kc__jobs" data-out="edus"><p class="kc__h4">Utbildningar som leder hit</p>${body}</div>`;
   }
+  // what was asked for comes into view, in the card on a laptop and on the page on a phone
+  const showOut = k => $("kc-card").querySelector(`[data-out="${k}"]`)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
   async function loadEdus(id) {
-    edus.set(id, { state: "wait" }); drawCard();
+    edus.set(id, { state: "wait" }); drawCard(); showOut("edus");
     try {
       let d = null;
       for (const k of [id, ...(DS.replaced[id] || [])]) {
@@ -1247,66 +1386,89 @@ main > .hero { z-index: 3; }
         const x = seen.get(key); if (x) x.n++; else seen.set(key, { title, form: [form, h.education_type && h.education_type !== "program" ? String(h.education_type) : ""].filter(Boolean).join(", "), span: span(h), provider: String(h.education_provider_name || ""), distance: Boolean(h.eventSummary?.distance), n: 1 }); }
       edus.set(id, { state: "ok", hits: [...seen.values()].slice(0, 6) });
     } catch { edus.set(id, { state: "fail" }); }
-    drawCard();
+    drawCard(); showOut("edus");
   }
   async function loadJobs(id) {
     const key = jobKey(id), lan = S.lan;
-    jobs.set(key, { state: "wait" }); drawCard();
+    jobs.set(key, { state: "wait" }); drawCard(); showOut("jobs");
     try {
       const r = await fetch(`https://jobsearch.api.jobtechdev.se/search?occupation-name=${encodeURIComponent(id)}${lan === "00" ? "" : "&region=" + lan}&limit=5`, { headers: { accept: "application/json" } });
       if (!r.ok) throw new Error(r.status);
       const d = await r.json();
       jobs.set(key, { state: "ok", total: d.total?.value || 0, hits: (d.hits || []).slice(0, 5).map(h => ({ id: String(h.id), headline: String(h.headline || "Annons"), employer: h.employer?.name || "", place: h.workplace_address?.municipality || "" })) });
     } catch { jobs.set(key, { state: "fail" }); }
-    drawCard();
+    drawCard(); showOut("jobs");
   }
   // steps on the way to a goal: jobs that lie nearer you than the goal does, and whose profile holds skills the goal asks for
   // that you lack. Becoming a förvaltningsekonom first can be the way to ekonomichef
+  // "Kognitiv beteendeterapi" and "KBT" are two concepts in the taxonomy and one thing to a reader: a sentence names it once
+  const SAME = [["Kognitiv beteendeterapi", "KBT"]];
+  const once = arr => { const names = new Set(arr.map(b => short(b.skillId))); return arr.filter(b => !SAME.some(([a, z]) => short(b.skillId) === z && names.has(a))); };
+  const STEP_TOP = 10;  // a step "gives" a skill only if it is among the step's ten commonest, the ones its own card shows
   function stepsTo(m) {
-    const gp = profile(m.o), kin = DS.similar.get(m.o.id);
+    const gate = new Set([...(DS.regulated[m.o.id] || []), ...(DS.formal[m.o.id] || [])]), gp = profile(m.o).filter(p => !gate.has(p.skillId)), kin = DS.similar.get(m.o.id), base = score(gp, S.mine).score;  // a licence or a degree is not something a step gives
     // a job behind a licence you lack is no step on the way; a job Arbetsförmedlingen counts as like the goal is a likelier one
-    return ranked.slice(0, 30).filter(x => !x.goal && !x.need.length && x.score > m.score).map(x => { const theirs = new Set(profile(x.o).map(p => p.skillId)), shared = gp.filter(p => !S.mine.has(p.skillId) && theirs.has(p.skillId));
-      return { x, shared, gain: (score(gp, new Set([...S.mine, ...theirs])).score - m.score) * (kin && kin.has(x.o.id) ? 1.5 : 1) }; })
+    return ranked.slice(0, 30).filter(x => !x.goal && !x.need.length && x.score > m.score).map(x => { const theirs = new Set(profile(x.o).slice(0, STEP_TOP).map(p => p.skillId)), shared = gp.filter(p => !S.mine.has(p.skillId) && theirs.has(p.skillId));
+      return { x, shared, gain: (score(gp, new Set([...S.mine, ...theirs])).score - base) * (kin && kin.has(x.o.id) ? 1.5 : 1) }; })
       .filter(t => t.gain >= 0.15 && t.shared.length >= 2).sort((a, b) => b.gain * (0.5 + b.x.score) - a.gain * (0.5 + a.x.score)).slice(0, 3);
   }
+  // a goal behind a degree, a licence or a longer education than yours, with nothing near you that leads to it: then a job
+  // that is like the goal and has no such threshold is the step. Behandlingsassistent on the way to familjebehandlare
+  function easier(m) {
+    const kin = DS.similar.get(m.o.id), mine = occs.get(S.me); if (!kin) return [];
+    const gp = profile(m.o), lvG = level(m.g), lvMe = mine && mine.groupId ? level(groups.get(mine.groupId)) : 0;
+    const gate = id => [...(DS.regulated[id] || []), ...(DS.formal[id] || [])].filter(x => !S.mine.has(x)), gG = new Set(gate(m.o.id));
+    if (!gG.size && !(lvMe && lvG > lvMe)) return [];
+    return [...kin].map(([id, k]) => { const o = occs.get(id); if (!o || id === S.me || S.goals.includes(id) || gate(id).length || /studerande/i.test(o.label)) return null;
+      const lv = level(groups.get(o.groupId)); if (lv > lvG || (lv === lvG && !gG.size)) return null;
+      const theirs = new Set(profile(o).slice(0, STEP_TOP).map(x => x.skillId)), shared = gp.filter(x => !S.mine.has(x.skillId) && !gG.has(x.skillId) && theirs.has(x.skillId));
+      return shared.length >= 3 ? { x: { o }, shared, w: shared.length * (0.5 + (k.sim || 0)) * (ownAds(o) ? 1 : 0.6) } : null; })
+      .filter(Boolean).sort((a, b) => b.w - a.w).slice(0, 2);
+  }
+  // the card scrolls beside the map on a laptop: a fade at its foot says there is more
+  const moreBelow = () => { const c = $("kc-card"); c.parentNode.classList.toggle("is-more", c.scrollHeight - c.scrollTop - c.clientHeight > 12); };
+  $("kc-card").addEventListener("scroll", moreBelow, { passive: true }); new ResizeObserver(moreBelow).observe($("kc-card"));
   function drawCard() {
     if (S.sel === ME && S.me === NONE) { const k = S.mine.size;
-      $("kc-card").innerHTML = `<div style="display:grid;gap:20px"><div class="kc__head"><div><p class="kc__title">Du</p><p>Inget yrke valt</p></div></div>
-        <p class="kc__note">${k ? `Du har markerat ${k} ${k === 1 ? "kompetens" : "kompetenser"}. Kartan visar yrken som frågar efter ${k === 1 ? "den" : "dem"}, och dina målyrken.` : "Du har inte markerat några kompetenser än. Kartan visar bara dina målyrken."} Sätt ett målyrke över kartan för att se vad som återstår dit.</p>
+      $("kc-card").innerHTML = `<div class="kc__card-b"><div class="kc__head"><div><p class="kc__title">Du</p><p>Inget yrke valt</p></div></div>
+        <p class="kc__note">${k && !onMap(ranked).some(x => !x.goal && !x.step) ? `Du har markerat ${k} ${k === 1 ? "kompetens" : "kompetenser"}. Inget yrke frågar efter just ${k === 1 ? "den" : "dem tillsammans"} än: markera fler.` : k ? `Du har markerat ${k} ${k === 1 ? "kompetens" : "kompetenser"}. Kartan visar yrken som frågar efter ${k === 1 ? "den" : "dem"}, och dina målyrken.` : "Du har inte markerat några kompetenser än. Kartan visar bara dina målyrken."} Sök ett målyrke ovanför kartan för att se vad som återstår dit.</p>
         ${k ? `<div><p class="kc__h4">Det du har markerat</p><p class="kc__note">${[...S.mine].map(id => esc(short(id))).join(", ")}</p></div>` : ""}</div>`;
       shownScore = null; shownSel = null; return; }
     const m = S.sel === ME ? self(S) : ranked.find(x => x.o.id === S.sel);
     if (!m) { $("kc-card").innerHTML = `<div class="kc__head"><div><p class="kc__title">Inga närliggande yrken än</p><p>Markera fler kompetenser ovanför kartan.</p></div></div>`; shownScore = null; return; }
     const o = outlook(m.b), t = trend(m.b), fresh = shownSel !== m.o.id;
     const bridge = m.bridge.filter(open(m)), farB = bridge.filter(b => m.far.includes(b.skillId));
-    const lv = level(m.g), lvMe = level(groups.get(occs.get(S.me).groupId));
+    const lv = level(m.g), lvMe = level(groups.get(occs.get(S.me).groupId)), myField = S.me === NONE ? "" : groups.get(occs.get(S.me).groupId).field;
     const missNear = m.miss.filter(x => !m.far.includes(x.skillId)), missFar = m.miss.filter(x => m.far.includes(x.skillId)), nNear = Math.min(missNear.length, Math.max(3, 7 - Math.min(missFar.length, 4)));
     const after = bridge.length ? score([...m.have, ...m.miss], new Set([...S.mine, ...bridge.map(b => b.skillId)])).score : m.score;
-    const list = arr => arr.map(b => `<b>${esc(short(b.skillId))}</b>`).reduce((s, x, i, a) => s + (i === 0 ? "" : i === a.length - 1 ? " och " : ", ") + x, "");
+    const list = arr => once(arr).map(b => `<b>${esc(short(b.skillId))}</b>`).reduce((s, x, i, a) => s + (i === 0 ? "" : i === a.length - 1 ? " och " : ", ") + x, "");
     const bars = (arr, kind) => arr.length ? `<ul class="kc__bars ${kind}${EXACT ? "" : " kc__bars--plain"}">${arr.map(s => `<li><span class="n">${esc(short(s.skillId))}</span><span class="kc__bar-i"><i data-w="${Math.min(100, s.share * 100)}"></i></span>${EXACT ? `<span class="v">${pct(s.share)} %</span>` : ""}${kind === "miss" ? `<button type="button" class="kc__plus" data-add="${s.skillId}" aria-label="Simulera att du lär dig ${esc(short(s.skillId))}">+</button>` : ""}</li>`).join("")}</ul>` : `<p class="kc__h4">${kind === "have" ? "Inga av yrkets kärnkompetenser än." : "Inget saknas."}</p>`;
     const prevWidths = new Map([...$("kc-card").querySelectorAll(".kc__bar-i i")].map(i => [i.closest("li").querySelector(".n").textContent + i.closest("ul").className, i.style.width]));
-    $("kc-card").innerHTML = `<div class="${fresh ? "kc__card-in" : ""}" style="display:grid;gap:20px"><div class="kc__head"><div><p class="kc__title">${brk(m.o.label)}</p><p>${m.self ? "Ditt yrke i dag · " : m.goal ? "Ditt målyrke · " : ""}${esc(m.g.label)}</p></div>${EXACT ? `<div class="kc__score"><span id="kc-score"></span> %<small>${m.self ? "i ditt yrke" : "matchning"}</small></div>` : `<div class="kc__score kc__score--w">${m.self ? cnt(m) : band(m.score)}<small>${m.self ? "av yrkets vanligaste kompetenser" : `du har ${cnt(m)} av yrkets vanligaste kompetenser`}</small></div>`}</div>
-      <div class="kc__outlook"><i class="kc__sw o-${o}"></i><span>${OUT[o]}${t ? " " + TR[t] : ""}, ${esc(LAN[S.lan] || "län " + S.lan)}.</span></div>
-      ${wage(m.g) ? `<p class="kc__note">${wage(m.g)}</p>` : ""}
-      ${m.trans ? `<div class="kc__outlook"><i class="kc__flow"></i><span>Vanligt yrkesbyte från ditt yrke, enligt Arbetsförmedlingens statistik över yrkesbyten.</span></div>` : ""}
-      ${m.subst && !m.trans ? `<div class="kc__outlook"><i class="kc__like"></i><span>Arbetsförmedlingens yrkesregister räknar yrket och ditt som utbytbara${m.subst >= 50 ? " i hög grad" : " i viss mån"}.</span></div>` : ""}
-      ${m.near && !m.trans && !m.subst ? `<div class="kc__outlook"><i class="kc__like"></i><span>Liknar ${m.via && m.via !== S.me ? esc(occs.get(m.via).label) + ", som du har lagt till" : "ditt yrke"}${m.esco ? ": yrkena räknas till samma yrke i den europeiska yrkesklassificeringen ESCO" : m.kv ? ": Arbetsförmedlingens kompetenslistor för yrkena är till stor del desamma" : ", enligt Arbetsförmedlingens jämförelse av historiska annonser"}.</span></div>` : ""}
-      ${!m.kin && !m.goal && S.me !== NONE && m.own && m.own.length >= 2 ? `<div class="kc__outlook"><i class="kc__like"></i><span>På kartan för att du har ${esc(m.own.slice(0, 3).map(id => skills.get(id).label).join(", "))}${m.own.length > 3 ? " med mera" : ""}, utöver det som hör till ditt yrke.</span></div>` : ""}
-      ${m.fresh ? `<p class="kc__note"><em class="kc__tag">nytt</em> Yrket kom in på kartan ${freshWhy ? `när du lade till ${esc(freshWhy)}` : "med din senaste ändring"}.</p>` : ""}
-      ${m.goal && !m.near && m.score < MIN_SCORE ? `<p class="kc__note">Du har satt yrket som mål. Det visas på kartan oavsett matchning.</p>` : (m.near || m.subst) && m.score < 0.1 ? `<p class="kc__note">Yrket visas för att det ${m.subst ? "räknas som utbytbart mot ditt" : `liknar ${m.via && m.via !== S.me ? "ett yrke du har haft" : "ditt"}`}, fast du har markerat få av kompetenserna i dess profil.</p>` : ""}
-      ${m.self ? `<p class="kc__note">${EXACT ? "Andelen visar hur mycket av yrkets profil du har markerat." : "Ringen runt Du visar hur mycket av yrkets profil du har markerat. De kompetenser som väger tyngst i profilen räknas mest."}</p>` : ""}
-      ${unsure(m.o) ? `<p class="kc__note">${unsure(m.o)}</p>` : ""}
-      ${!m.self && lv && lvMe && lv > lvMe ? `<p class="kc__note">Yrkesgruppen kräver vanligen ${LEVEL_T[lv]}, din egen ${LEVEL_T[lvMe]}. Det är SCB:s indelning av yrken, inte något annonserna säger.</p>` : ""}
-      ${m.need.length ? `<div class="kc__req"><b>Kräver ${m.need.map(id => esc(lower1(short(id)))).join(" och ")}</b><span>Det är en behörighet som regleras i lag. Du behöver den för att få arbeta i yrket, oavsett matchning.</span></div>` : ""}
-      ${m.formal.length ? `<div class="kc__req kc__req--formal"><b>Vanligt med utbildningskrav: ${m.formal.map(id => esc(lower1(short(id)))).join(", ")}</b><span>${m.self ? "Det nämns ofta för ditt yrke och är inte markerat hos dig." : "Det nämns ofta för yrket. Kompetenserna räcker alltså inte: se över hur du kan uppnå kravet formellt."}</span></div>` : ""}
-      ${bridge.length ? `<div class="kc__bridge"><span>${m.self ? `Det som stärker dig mest i ditt yrke är ${list(bridge)}.${EXACT ? ` Med ${bridge.length > 1 ? "dem" : "den"} går du från ${pct(m.score)} till ${pct(after)} %.` : ""}` : EXACT ? `Lär dig ${list(bridge)} så går du från ${pct(m.score)} till ${pct(after)} % matchning.` : after >= TARGET - 0.005 ? `Med ${list(bridge)} har du det mesta av det yrket frågar efter.` : `Det som saknas mest är ${list(bridge)}.`}</span><button type="button" class="kc__btn" data-add="${bridge.map(b => b.skillId).join(",")}">Simulera att jag lär mig ${bridge.length > 1 ? "dem" : "den"}</button></div>` : m.need.length && m.bridge.length ? "" : `<div class="kc__bridge ok"><span>${EXACT ? `Du täcker redan minst ${pct(TARGET)} % av yrkets profil.` : "Du har redan det mesta av det yrket frågar efter."}${m.self && m.miss.length ? ` Mest till gör ${list(m.miss.slice(0, 2))}.` : ""}</span></div>`}
-      ${farB.length ? `<p class="kc__note kc__farnote"><i class="kc__stone kc__stone--far" aria-hidden="true"></i><span>${list(farB)} är ${farB.length > 1 ? "nya områden" : "ett nytt område"} för dig: ovanligt i yrken som liknar ditt. Räkna med att vägen dit är längre än kartan visar.</span></p>` : ""}
-      <div><p class="kc__h4">Du har</p>${bars(m.have, "have")}</div>
-      ${missFar.length && missNear.length ? `<div><p class="kc__h4">Saknas, vanligt i yrken nära ditt</p>${bars(missNear.slice(0, nNear), "miss")}</div><div><p class="kc__h4">Saknas, nytt område för dig</p>${bars(missFar.slice(0, 7 - nNear), "miss")}</div>` : `<div><p class="kc__h4">${missFar.length ? "Saknas, nytt område för dig" : m.self ? "Saknas, vikt i yrkets profil" : S.me === NONE ? "Saknas" : "Saknas, vanligt i yrken nära ditt"}</p>${bars(m.miss.slice(0, 7), "miss")}</div>`}
-      ${m.goal && stepsTo(m).length ? `<div class="kc__via"><p class="kc__h4">Steg på vägen</p><p class="kc__note">Yrken som ligger närmare dig i dag och som ger kompetenser målyrket frågar efter.</p><ul>${stepsTo(m).map(t => `<li><button type="button" data-step-to="${t.x.o.id}">${brk(t.x.o.label)}</button><span>ger ${list(t.shared.slice(0, 3))}${t.shared.length > 3 ? ` och ${t.shared.length - 3} till` : ""}</span></li>`).join("")}</ul></div>` : ""}
-      ${m.self ? "" : `<div class="kc__goalrow"><button type="button" class="kc__btn kc__btn--ghost" data-goal="${m.o.id}" data-on="${m.goal ? "" : 1}">${m.goal ? "Ta bort som målyrke" : "Sätt som målyrke"}</button><span class="kc__note">${m.goal ? "Målyrket ligger kvar på kartan när du ändrar dina kompetenser." : "Då ligger yrket kvar på kartan när du ändrar dina kompetenser."}</span></div>`}
-      ${m.self ? "" : edusHtml(m.o)}
-      ${jobsHtml(m.o)}</div>`;
+    // the facts first, as a short table; then the one thing to do; then what to keep in mind, as one list; the details last
+    const facts = [["Jobbmöjligheter", `<i class="kc__sw o-${o}" aria-hidden="true"></i>${OUT_S[o]}${t ? `, ${TR_S[t]} på fem år` : ""}${S.lan === "00" ? "" : `<small>${esc(cap(LAN[S.lan] || "län " + S.lan))}</small>`}`],
+      wageRow(m.g) ? ["Lön", wageRow(m.g)] : null,
+      m.g.field ? ["Yrkesområde", `${esc(m.g.field)}${!m.self && myField ? `${m.g.field === myField ? "" : "<small>Ett annat än ditt</small>"}` : ""}`] : null,
+      m.self ? null : m.step && S.step && occs.get(S.step.to) ? ["Varför här", `Steg på vägen mot <button type="button" class="kc__textbtn" data-sel="${S.step.to}">${esc(occs.get(S.step.to).label)}</button>`] : !m.fresh && why(m) === WHY0 ? null : ["Varför här", `${m.fresh ? `<em class="kc__tag">nytt</em>` : ""}${esc(why(m))}${m.fresh && freshWhy ? `<small>Kom in när du lade till ${esc(freshWhy)}</small>` : ""}`]].filter(Boolean);
+    const formal = m.formal.map(id => esc(short(id))).join(", "), pip = `<i class="kc__pip" aria-hidden="true"></i>`, care = [];
+    if (!m.self && lv && lvMe && lv > lvMe) care.push(`<li>${pip}<span>Kräver vanligen <b>${LEVEL_T[lv]}</b>. Din yrkesgrupp: ${LEVEL_T[lvMe]}.</span></li>`);
+    if (m.formal.length) care.push(`<li data-formal>${pip}<span><b>${formal}</b> ${m.self ? "nämns ofta för ditt yrke och är inte markerat hos dig." : "nämns ofta som krav."}</span></li>`);
+    if (farB.length) care.push(`<li><i class="kc__stone kc__stone--far" aria-hidden="true"></i><span>${once(farB).length > 3 ? `${once(farB).slice(0, 2).map(b => `<b>${esc(short(b.skillId))}</b>`).join(", ")} och ${once(farB).length - 2} till` : list(farB)} är ${farB.length > 1 ? "nya områden" : "ett nytt område"} för dig.</span></li>`);
+    if (!m.self && !m.goal && (m.near || m.subst) && m.score < 0.1) care.push(`<li>${pip}<span>Yrket ${m.subst ? "räknas som utbytbart mot ditt" : `liknar ${m.via && m.via !== S.me ? "ett yrke du har haft" : "ditt"}`}, men du har markerat få av kompetenserna i dess profil.</span></li>`);
+    const HAVE_N = 6, near1 = m.goal ? stepsTo(m) : [], easy = m.goal ? easier(m).filter(t => !near1.some(n => n.x.o.id === t.x.o.id)) : [];
+    // two kinds of step: a job near you today, and a job like the goal with a lower threshold
+    const via = [...near1.slice(0, easy.length ? 2 : 3), ...easy.slice(0, near1.length ? 1 : 2).map(t => ({ ...t, easy: true }))];
+    $("kc-card").innerHTML = `<div class="kc__card-b${fresh ? " kc__card-in" : ""}"><div class="kc__head"><div><p class="kc__title">${brk(m.o.label)}</p><p>${m.self ? "Ditt yrke i dag · " : ""}${esc(m.g.label)}</p></div>${EXACT ? `<div class="kc__score"><span id="kc-score"></span> %<small>${m.self ? "i ditt yrke" : "matchning"}</small></div>` : `<div class="kc__score kc__score--w">${m.self ? cnt(m) : band(m.score)}<small>${m.self ? "av yrkets vanligaste kompetenser" : `du har ${cnt(m)} kompetenser`}</small></div>`}</div>
+      ${m.need.length ? `<div class="kc__req"><b>Kräver ${m.need.map(id => esc(lower1(short(id)))).join(" och ")}</b><span>Behörigheten regleras i lag. Du behöver den för att få arbeta i yrket, oavsett matchning.</span></div>` : ""}
+      ${bridge.length ? `<div class="kc__bridge"><span>${m.self ? `Det som stärker dig mest i ditt yrke är ${list(bridge)}.${EXACT ? ` Med ${bridge.length > 1 ? "dem" : "den"} går du från ${pct(m.score)} till ${pct(after)} %.` : ""}` : EXACT ? `Lär dig ${list(bridge)} så går du från ${pct(m.score)} till ${pct(after)} % matchning.` : bridge.length > 4 ? `${bridge.length} kompetenser ${m.reach && !hurdle(m) ? "är kvar till mycket nära" : "är kvar"}. Tyngst väger ${list(bridge.slice(0, 3))}.` : m.reach && !hurdle(m) ? `Med ${list(bridge)} är du mycket nära.` : `Det som saknas mest är ${list(bridge)}.`}</span><button type="button" class="kc__btn" data-add="${bridge.map(b => b.skillId).join(",")}">Simulera att jag lär mig ${bridge.length > 1 ? "dem" : "den"}</button></div>` : !m.need.length && m.formal.length && m.score < TARGET - 0.005 ? `<div class="kc__bridge"><span>Kvar är framför allt utbildningskravet: <b>${formal}</b>.</span></div>` : (m.need.length && m.bridge.length) || m.score < TARGET - 0.005 ? "" : `<div class="kc__bridge ok"><span>${EXACT ? `Du täcker redan minst ${pct(TARGET)} % av yrkets profil.` : hurdle(m) ? `Du har det mesta av kompetenserna yrket frågar efter. ${m.formal.length ? "Utbildningskravet" : "Utbildningsnivån"} återstår.` : "Du har redan det mesta av det yrket frågar efter."}${m.self && m.miss.length ? ` Störst skillnad gör ${list(m.miss.slice(0, 2))}.` : ""}</span></div>`}
+      <div class="kc__acts">${m.self ? "" : `<button type="button" class="kc__btn kc__btn--ghost" data-goal="${m.o.id}" data-on="${m.goal ? "" : 1}">${m.goal ? "Ta bort som mål" : "Sätt som mål"}</button>${edus.get(m.o.id) ? "" : `<button type="button" class="kc__btn kc__btn--ghost" data-edus="${m.o.id}">Utbildningar</button>`}`}${jobs.get(jobKey(m.o.id)) ? "" : `<button type="button" class="kc__btn kc__btn--ghost" data-jobs="${m.o.id}">Lediga jobb</button>`}</div>
+      ${via.length ? `<div class="kc__via"><p class="kc__h4">Steg på vägen</p><ul>${via.map(t => `<li><button type="button" data-step-to="${t.x.o.id}">${brk(t.x.o.label)}</button><span>${t.easy ? "Liknar målyrket, lägre krav. Ger" : "Närmare dig i dag. Ger"} ${once(t.shared).length > 3 ? `${once(t.shared).slice(0, 2).map(b => `<b>${esc(short(b.skillId))}</b>`).join(", ")} och ${once(t.shared).length - 2} till` : list(t.shared)}</span></li>`).join("")}</ul></div>` : ""}
+      <dl class="kc__facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+      ${care.length ? `<div class="kc__care"><p class="kc__h4">Att tänka på</p><ul>${care.join("")}</ul></div>` : ""}
+      ${m.self ? `<div><p class="kc__h4">Du har</p>${bars(m.have.slice(0, HAVE_N), "have")}${m.have.length > HAVE_N ? `<p class="kc__over">och ${m.have.length - HAVE_N} till</p>` : ""}</div>` : m.have.length ? `<details class="kc__have"${haveOpen ? " open" : ""}><summary>Det du redan har (${m.have.length})</summary>${bars(m.have.slice(0, HAVE_N), "have")}${m.have.length > HAVE_N ? `<p class="kc__over">och ${m.have.length - HAVE_N} till</p>` : ""}</details>` : ""}
+      ${missFar.length && missNear.length ? `<div><p class="kc__h4">Saknas</p>${bars(missNear.slice(0, nNear), "miss")}</div><div><p class="kc__h4">Saknas, nytt område för dig</p>${bars(missFar.slice(0, 7 - nNear), "miss")}</div>` : `<div><p class="kc__h4">${missFar.length ? "Saknas, nytt område för dig" : "Saknas"}</p>${bars(m.miss.slice(0, 7), "miss")}</div>`}
+      ${m.self ? "" : edusHtml(m.o)}${jobsHtml(m.o)}
+      ${unsure(m.o) ? `<p class="kc__srcnote">${unsure(m.o)}</p>` : ""}</div>`;
+    if (fresh) $("kc-card").scrollTop = 0; moreBelow();
     $("kc-card").querySelectorAll(".kc__bar-i i").forEach(i => { const key = i.closest("li").querySelector(".n").textContent + i.closest("ul").className; if (!fresh && prevWidths.has(key)) i.style.width = prevWidths.get(key); requestAnimationFrame(() => requestAnimationFrame(() => (i.style.width = i.dataset.w + "%"))); });
     if (EXACT) countTo($("kc-score"), fresh ? null : shownScore, pct(m.score));
     shownScore = pct(m.score); shownSel = m.o.id;
@@ -1314,8 +1476,9 @@ main > .hero { z-index: 3; }
 
   function render() {
     if (!S.me) { $("kc-chips").innerHTML = ""; $("kc-add").disabled = true; return; }
-    ranked = rank(S); for (const m of ranked) m.fresh = fresh.has(m.o.id);
-    if (S.sel !== ME && !ranked.some(m => m.o.id === S.sel)) S.sel = ranked[0]?.o.id || ME;
+    ranked = rank(S); for (const m of ranked) { m.fresh = fresh.has(m.o.id); if (S.step && m.o.id === S.step.id) { m.goal = false; m.step = true; } }
+    const top8 = onMap(ranked);
+    if (S.sel !== ME && !top8.some(m => m.o.id === S.sel)) S.sel = top8[0]?.o.id || ME;
     const me = occs.get(S.me), own = self(S), lone = S.me === NONE, prof = lone ? common() : (DS.occSkills[me.id] || DS.groupSkills[me.groupId] || []).slice(0, 16);
     const extra = (DS.more[me.id] || []).filter(id => !prof.some(p => p.skillId === id));
     const ids = [...prof.map(p => p.skillId), ...[...S.mine].filter(id => !prof.some(p => p.skillId === id) && !extra.includes(id))];
@@ -1324,57 +1487,74 @@ main > .hero { z-index: 3; }
       if (ids.length !== have.size || ids.some(id => !have.has(id))) {
         chips.innerHTML = ids.map(id => { const p = prof.find(x => x.skillId === id); return `<button type="button" class="kc__chip" data-skill="${id}" aria-pressed="${S.mine.has(id)}"><i aria-hidden="true"></i>${esc(short(id))}${EXACT && p && !p.kv ? ` <small>${pct(p.share)} %</small>` : ""}</button>`; }).join("");
       } else ids.forEach(id => have.get(id).setAttribute("aria-pressed", S.mine.has(id))); };
-    drawChips($("kc-chips"), ids); drawChips($("kc-more"), extra);
+    const ids3 = step === 3 && !allChips ? ids.filter(id => S.mine.has(id) || keep3.has(id)) : ids, hid = ids.length - ids3.length;
+    drawChips($("kc-chips"), ids3); drawChips($("kc-more"), extra);
+    $("kc-allchips").hidden = !allChips && !hid; $("kc-allchips").textContent = allChips ? "Visa bara markerade" : "Visa fler förslag";
     $("kc-more").hidden = $("kc-more-l").hidden = !extra.length;
     // suggestions that follow what you tick: the skills that weigh most in the jobs nearest you right now and that are not already offered above
     const sums = new Map(), shown = new Set([...ids, ...extra]);
-    for (const m of ranked.slice(0, N_MAP)) for (const x of m.miss) if (!shown.has(x.skillId) && !m.need.includes(x.skillId) && !m.formal.includes(x.skillId)) sums.set(x.skillId, (sums.get(x.skillId) || 0) + wt(x) * (0.2 + m.score));
+    for (const m of top8) for (const x of m.miss) if (!shown.has(x.skillId) && !m.need.includes(x.skillId) && !m.formal.includes(x.skillId)) sums.set(x.skillId, (sums.get(x.skillId) || 0) + wt(x) * (0.2 + m.score));
     const sugg = step === 2 ? [...sums].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id]) => id) : [];
     if (step === 2) drawChips($("kc-sugg"), sugg);
     $("kc-sugg").hidden = $("kc-sugg-l").hidden = !sugg.length;
     $("kc-also-chips").innerHTML = S.also.map(id => `<button type="button" class="kc__chip" data-also="${id}" aria-pressed="true" aria-label="${esc(occs.get(id).label)}, ta bort"><i aria-hidden="true"></i>${esc(occs.get(id).label)}</button>`).join("") + (prev && prev.id !== S.me && !S.also.includes(prev.id) ? `<button type="button" class="kc__chip kc__chip--plain" data-prev>Ta med det du markerade för ${esc(occs.get(prev.id).label)}</button>` : "");
     $("kc-also-chips").hidden = !$("kc-also-chips").innerHTML;
     if (step === 2) {
-      const near = ranked.slice(0, 4), k = S.mine.size, note = lone ? "" : unsure(me);
-      $("kc-chips-sub").textContent = lone ? "Ett urval ur olika yrkesområden. Markera det du kan, sök efter annat du har, eller lägg till ett yrke du har prövat på." : `Det här väger tyngst i profilen för ${me.label}. Markera det du kan, och lägg till annat du har.${note ? " " + note : ""}`;
+      const near = top8.slice(0, 4), k = S.mine.size, note = lone ? "" : unsure(me);
+      $("kc-chips-sub").textContent = lone ? "Ett urval ur olika yrkesområden. Markera det du kan, sök efter annat du har, eller lägg till ett yrke du har prövat på." : `Markera det du kan. De vanligaste för ${me.label} är förvalda.${note ? " " + note : ""}`;
       $("kc-self-h").hidden = $("kc-self").hidden = lone;
-      $("kc-self").innerHTML = lone ? "" : `<li><i class="kc__sw o-${outlook(own.b)}" aria-hidden="true"></i><span class="n">${esc(me.label)}</span><span class="m">${amount(own)}</span></li><li class="none">${OUT[outlook(own.b)]}${trend(own.b) ? " " + TR[trend(own.b)] : ""}, ${esc(LAN[S.lan] || "län " + S.lan)}. Du har markerat ${EXACT ? pct(own.score) + " % av yrkets profil" : cnt(own) + " av yrkets vanligaste kompetenser"}.</li>`;
+      $("kc-self").innerHTML = lone ? "" : `<li><i class="kc__sw o-${outlook(own.b)}" aria-hidden="true"></i><span class="n">${esc(me.label)}</span><span class="m">${amount(own)}</span></li><li class="none">${OUT[outlook(own.b)]}${trend(own.b) ? `, ${TR_S[trend(own.b)]} på fem år` : ""}${S.lan === "00" ? "" : ", " + esc(LAN[S.lan] || "län " + S.lan)}. ${EXACT ? `Du har markerat ${pct(own.score)} % av yrkets profil.` : "Siffran är hur många av yrkets vanligaste kompetenser du har markerat."}</li>`;
       $("kc-near").innerHTML = near.length ? near.map(x => `<li><i class="kc__sw o-${outlook(x.b)}" aria-hidden="true"></i><span class="n">${esc(x.o.label)}${x.need.length ? " · kräver behörighet" : ""}</span><span class="m">${x.fresh ? `<em class="kc__tag">nytt</em>` : ""}${amount(x)}</span></li>`).join("") : `<li class="none">Inga yrken ligger nära än. Markera fler kompetenser.</li>`;
-      $("kc-count").textContent = `${k} ${k === 1 ? "kompetens markerad" : "kompetenser markerade"}. ` + (lone && !k ? "Markera något du kan, så visas yrken som frågar efter det." : ranked.length < 4 ? "Få yrken delar just de här kompetenserna. Markera fler så visas fler." : "Kartan visar upp till åtta yrken och vägen till vart och ett.");
+      $("kc-count").textContent = `${k} ${k === 1 ? "kompetens markerad" : "kompetenser markerade"}. ` + (lone && !k ? "Markera något du kan, så visas yrken som frågar efter det." : ranked.length < 4 ? "Få yrken delar just de här kompetenserna. Markera fler så visas fler." : "");
     }
     if (step !== 3) return;
     orbit(S, ranked);
-    $("kc-few").hidden = ranked.length >= 4;
-    // an occupation with few ads of its own and no likeness from Arbetsförmedlingen gets its neighbours from its occupation group: say so
-    const sm = !lone && DS.similar.get(me.id), listed = Boolean(sm && sm.size && sm.values().next().value.kv), thin = !lone && !ownAds(me) && (!sm || listed);
-    $("kc-thin").hidden = !thin; $("kc-thin").textContent = !thin ? "" : listed ? ` Ditt yrke har få egna annonser. De yrken som Arbetsförmedlingens kompetenslistor och yrkesklassificeringen ESCO pekar ut som lika visas först, och övriga grannar kommer mest ur yrkesgruppen ${groups.get(me.groupId).label}. Markera det du själv kan ovanför kartan, så blir den mer din egen.`
-      : ` Ditt yrke har få egna annonser, så grannarna här kommer mest ur yrkesgruppen ${groups.get(me.groupId).label}. Markera det du själv kan ovanför kartan, så blir den mer din egen.`;
-    const news = ranked.slice(0, N_MAP).filter(m => m.fresh).map(m => m.o.label);
+    // the line over the map: what you are looking at, or what your latest change did
+    const sm = !lone && DS.similar.get(me.id), listed = Boolean(sm && sm.size && sm.values().next().value.kv), thin = !lone && !ownAds(me) && (!sm || listed), few = ranked.length < 4;
+    const nGoal = top8.filter(m => m.goal).length, nStep = top8.filter(m => m.step).length, n8 = top8.length - nGoal - nStep, myF = lone ? "" : groups.get(me.groupId).field, away = myF ? top8.filter(m => !m.goal && !m.step && m.g.field && m.g.field !== myF).length : 0;
+    const goalSay = nGoal ? ` ${nGoal > 1 ? `Dina ${nGoal} målyrken` : `Ditt målyrke ${esc(top8.find(m => m.goal).o.label)}`}${nStep ? " och ett steg på vägen dit" : ""} ligger också på kartan.` : "";
+    const news = top8.filter(m => m.fresh).map(m => m.o.label), many = a => a.length > 1 ? a.slice(0, -1).join(", ") + " och " + a[a.length - 1] : a[0];
     // one tick seldom moves the map. Then name the jobs that ask for the skill most, so that the tick leads somewhere: each can be put on the map as a goal
-    const lead = same && sameId ? leads(sameId, new Set(ranked.slice(0, N_MAP).map(m => m.o.id))) : [], many = a => a.length > 1 ? a.slice(0, -1).join(", ") + " och " + a[a.length - 1] : a[0];
-    $("kc-new").hidden = !news.length && !same; $("kc-new").innerHTML = !news.length ? (same ? `Samma yrken ligger närmast även med ${esc(same)}. Ofta behövs ett par kompetenser från samma område innan ett nytt yrke kommer in.` + (lead.length ? ` ${esc(same)} är vanligast i ${many(lead.map(o => S.goals.length < MAX_GOALS ? `<button type="button" class="kc__textbtn" data-lead="${o.id}">${esc(o.label)}</button>` : esc(o.label)))}.${S.goals.length < MAX_GOALS ? " Välj ett av dem för att lägga det på kartan som målyrke." : ""}` : "") : "") : `Nytt på kartan${freshWhy ? ` med ${esc(freshWhy)}` : ""}: ${esc(many(news))}.`;
-    $("kc-goal-find").hidden = S.goals.length >= MAX_GOALS; $("kc-goal-on").hidden = !S.goals.length; $("kc-goal").placeholder = S.goals.length ? "Lägg till ett målyrke till" : "Har du ett målyrke? Sök det här";
-    $("kc-goal-on").innerHTML = S.goals.length ? `<span>Målyrke</span>` + S.goals.map(id => `<span class="kc__goal-c"><button type="button" class="kc__goal-n" data-occ="${id}" aria-current="${S.sel === id}">${esc(occs.get(id).label)}</button><button type="button" class="kc__goal-x" data-goal="${id}" aria-label="Ta bort målyrket ${esc(occs.get(id).label)}">Ta bort</button></span>`).join("") : "";
+    const lead = same && sameId ? leads(sameId, new Set(top8.map(m => m.o.id))) : [], told = Boolean(news.length || same);
+    $("kc-say").hidden = told; $("kc-few").hidden = told || thin || !few || !n8 || Boolean(nGoal); $("kc-thin").hidden = told || !thin; $("kc-new").hidden = !told;
+    $("kc-say").innerHTML = (!n8 ? "Inga yrken ligger nära än." : (lone ? `${n8} yrke${n8 > 1 ? "n" : ""} frågar efter det du har markerat.` : `${n8} yrke${n8 > 1 ? "n" : ""} ligger närmast ${esc(me.label)}.`))
+      + (thin || few || !away ? "" : `<span class="dim"> ${away === n8 ? (n8 > 1 ? "Alla" : "Det") : `${away} av dem`} hör till ${away > 1 ? "andra yrkesområden" : "ett annat yrkesområde"} i taxonomin än ditt.</span>`) + goalSay
+      + (thin || few || picked ? "" : `<span class="dim"> Välj ett yrke för att se vad som saknas.</span>`);
+    $("kc-thin").textContent = thin ? "Ditt yrke har få egna annonser, så grannarna är osäkrare. Markera det du själv kan, så blir kartan mer din egen." : "";
+    $("kc-new").innerHTML = news.length ? `<i class="kc__newmark" aria-hidden="true"></i>Nytt på kartan${freshWhy ? ` med ${esc(freshWhy)}` : ""}: ${esc(many(news))}.`
+      : same ? `Samma yrken ligger närmast även med ${esc(same)}. <span class="dim">Ofta behövs ett par till från samma område.</span>` + (lead.length ? ` ${esc(same)} är vanligast i ${many(lead.map(o => S.goals.length < MAX_GOALS ? `<button type="button" class="kc__textbtn" data-lead="${o.id}">${esc(o.label)}</button>` : esc(o.label)))}${S.goals.length < MAX_GOALS ? ": välj ett för att sätta det som målyrke." : "."}` : "") : "";
+    // the legend names only what the map shows right now
+    const selM = top8.find(m => m.o.id === S.sel), lg = { unknown: top8.some(m => outlook(m.b) === "unknown"), flow: top8.some(m => m.trans), stone: Boolean(selM && left(selM) > farLeft(selM)), far: Boolean(selM && farLeft(selM)), goal: top8.some(m => m.goal), new: top8.some(m => m.fresh), lock: top8.some(m => m.need.length) };
+    $("app").querySelectorAll("#kc-legend [data-k], #kc-key [data-k]").forEach(e => (e.hidden = !lg[e.dataset.k]));
+    $("kc-goal-find").hidden = S.goals.length >= MAX_GOALS; $("kc-goal-on").hidden = !S.goals.length; $("kc-goal").placeholder = S.goals.length ? "Lägg till ett målyrke till" : "Sök ett yrke du vill nå";
+    $("kc-goal-on").innerHTML = S.goals.map(id => `<span class="kc__goal-c"><button type="button" class="kc__goal-n" data-occ="${id}" aria-current="${S.sel === id}">${esc(occs.get(id).label)}</button><button type="button" class="kc__goal-x" data-goal="${id}" aria-label="Ta bort målyrket ${esc(occs.get(id).label)}"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6"/></svg></button></span>`).join("");
     drawCard();
-    $("kc-list").innerHTML = `<li><button type="button" data-occ="${ME}" aria-current="${S.sel === ME}"><i class="kc__sw o-${outlook(own.b)}" aria-hidden="true"></i><span class="n">${lone ? "Du: inget yrke valt" : `Ditt yrke: ${esc(me.label)}`}</span><span class="m">${lone ? "" : amount(own)}</span></button></li>` + ranked.slice(0, 10).map(x => `<li><button type="button" data-occ="${x.o.id}" aria-current="${x.o.id === S.sel}"><i class="kc__sw o-${outlook(x.b)}" aria-hidden="true"></i><span class="n">${esc(x.o.label)}</span><span class="m">${x.goal ? `<em class="kc__tag">målyrke</em>` : x.fresh ? `<em class="kc__tag">nytt</em>` : ""}${x.trans ? `<i class="kc__flow" title="Vanligt byte från ditt yrke"></i>` : ""}${amount(x)}</span></button></li>`).join("");
+    $("kc-list").innerHTML = `<li><button type="button" data-occ="${ME}" aria-current="${S.sel === ME}"><i class="kc__sw o-${outlook(own.b)}" aria-hidden="true"></i><span class="n">${lone ? "Du: inget yrke valt" : `Ditt yrke: ${esc(me.label)}`}</span><span class="m">${lone ? "" : amount(own)}</span></button></li>` + top8.map(x => `<li><button type="button" data-occ="${x.o.id}" aria-current="${x.o.id === S.sel}"><i class="kc__sw o-${outlook(x.b)}" aria-hidden="true"></i><span class="n">${esc(x.o.label)}</span><span class="m">${x.goal ? `<em class="kc__tag">målyrke</em>` : x.step ? `<em class="kc__tag">steg</em>` : x.fresh ? `<em class="kc__tag">nytt</em>` : ""}${x.trans ? `<i class="kc__flow" title="Vanligt byte från ditt yrke"></i>` : ""}${amount(x)}</span></button></li>`).join("");
   }
-  const toggle = id => { const add = !S.mine.has(id); change(() => { add ? S.mine.add(id) : S.mine.delete(id); }, add ? short(id) : "", add ? id : null); };
+  const toggle = id => { const add = !S.mine.has(id); if (!add && step === 3) keep3.add(id); change(() => { add ? S.mine.add(id) : S.mine.delete(id); }, add ? short(id) : "", add ? id : null); };
   $("kc-lan").onchange = e => { S.lan = e.target.value; render(); };
+  $("kc-allchips").onclick = () => { allChips = !allChips; render(); };
 
   $("kc-chips").onclick = $("kc-more").onclick = $("kc-sugg").onclick = e => { const b = e.target.closest("[data-skill]"); if (b) toggle(b.dataset.skill); };
-  $("kc-card").onclick = e => { const j = e.target.closest("[data-jobs]"); if (j) { loadJobs(j.dataset.jobs); return; } const ed = e.target.closest("[data-edus]"); if (ed) { loadEdus(ed.dataset.edus); return; } const gl = e.target.closest("[data-goal]"); if (gl) { setGoal(gl.dataset.goal, Boolean(gl.dataset.on)); return; } const st = e.target.closest("[data-step-to]"); if (st) { const id = st.dataset.stepTo; if (topIds().includes(id)) { S.sel = id; render(); } else setGoal(id, true); return; } const b = e.target.closest("[data-add]"); if (b) { const ids = b.dataset.add.split(","); change(() => ids.forEach(id => S.mine.add(id)), ids.length === 1 ? short(ids[0]) : ""); } };
-  $("kc-list").onclick = e => { const b = e.target.closest("[data-occ]"); if (b) { S.sel = b.dataset.occ; render(); } };
+  $("kc-card").addEventListener("toggle", e => { if (e.target.matches && e.target.matches(".kc__have")) haveOpen = e.target.open; }, true);
+  $("kc-card").onclick = e => { const j = e.target.closest("[data-jobs]"); if (j) { loadJobs(j.dataset.jobs); return; } const ed = e.target.closest("[data-edus]"); if (ed) { loadEdus(ed.dataset.edus); return; } const gl = e.target.closest("[data-goal]"); if (gl) { setGoal(gl.dataset.goal, Boolean(gl.dataset.on)); return; } const st = e.target.closest("[data-step-to]"); if (st) { const id = st.dataset.stepTo; picked = true; if (topIds().includes(id)) { S.sel = id; render(); } else { S.step = { id, to: S.sel }; S.sel = id; fresh = new Set(); freshWhy = ""; same = ""; sameId = null; render(); } toCard(); return; }
+    const sl = e.target.closest("[data-sel]"); if (sl) { S.sel = sl.dataset.sel; render(); toCard(); return; } const b = e.target.closest("[data-add]"); if (b) { const ids = b.dataset.add.split(","); change(() => ids.forEach(id => S.mine.add(id)), ids.length === 1 ? short(ids[0]) : ""); refocus(); } };
+  $("kc-list").onclick = e => { const b = e.target.closest("[data-occ]"); if (b) { S.sel = b.dataset.occ; picked = true; render(); toCard(); } };
   const map = $("kc-map");
-  map.addEventListener("click", e => { const c = e.target.closest("[data-occ]"); if (c) { S.sel = c.dataset.occ; S.hover = null; render(); return; } const s = e.target.closest("[data-skill]"); if (s) toggle(s.dataset.skill); });
-  map.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const t = e.target.closest("[data-occ],[data-skill]"); if (!t) return; e.preventDefault(); t.dataset.occ ? (S.sel = t.dataset.occ, render()) : toggle(t.dataset.skill); });
+  map.addEventListener("click", e => { const c = e.target.closest("[data-occ]"); if (c) { S.sel = c.dataset.occ; S.hover = null; picked = true; render(); toCard(); return; } const s = e.target.closest("[data-skill]"); if (s) toggle(s.dataset.skill); });
+  map.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const t = e.target.closest("[data-occ],[data-skill]"); if (!t) return; e.preventDefault(); t.dataset.occ ? (S.sel = t.dataset.occ, picked = true, render()) : toggle(t.dataset.skill); });
   let hoverT;
   // hovering only highlights a job; the skills stay with the selected one, so nothing jumps under the pointer
   const setHover = id => { S.hover = id; map.classList.toggle("is-hovering", Boolean(id) && id !== S.sel); map.querySelectorAll(".occ").forEach(g => g.classList.toggle("is-hover", g.dataset.occ === id)); };
   map.addEventListener("mouseover", e => { const c = e.target.closest("[data-occ]"), id = c ? c.dataset.occ : null; if (id === S.hover) return; clearTimeout(hoverT); hoverT = setTimeout(() => setHover(id), id ? 60 : 160); });
   map.addEventListener("mouseleave", () => { clearTimeout(hoverT); if (S.hover) setHover(null); });
   // the three steps share one set of controls; a step only changes how they are laid out and what is shown under them
+  // stacked layout (phone, tablet): the card is below the map, so a choice scrolls it into view
+  // a button that an action removes (Simulera, Visa kartan) takes the keyboard focus with it: put it on the chosen job on the map
+  function refocus() { requestAnimationFrame(() => { if (step === 3 && (!document.activeElement || document.activeElement === document.body) && S.sel) $("kc-map").querySelector(`[data-occ="${CSS.escape(S.sel)}"]`)?.focus({ preventScroll: true }); }); }
+  function toCard() { if (!wide.matches) requestAnimationFrame(() => $("kc-card").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" })); }
   function setStep(n, scroll) {
-    step = n; fresh = new Set(); freshWhy = ""; same = "";
+    step = n; fresh = new Set(); freshWhy = ""; same = ""; allChips = false; keep3 = new Set(); if (n === 3) orbit.reset = true;
     const app = $("app"), tools = app.querySelector(".kc__tools");
     app.dataset.step = n; $("kc-body").hidden = n !== 3; $("kartan").classList.toggle("is-map", n === 3);
     $("kc-steps").querySelectorAll("button").forEach(b => {
@@ -1382,25 +1562,32 @@ main > .hero { z-index: 3; }
       k === n ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current");
     });
     if (!reduced) { tools.classList.remove("kc__in"); void tools.offsetWidth; tools.classList.add("kc__in"); if (n === 3) { const body = $("kc-body"); body.classList.remove("kc__reveal"); void body.offsetWidth; body.classList.add("kc__reveal"); } }
-    $("kc-occ").value = S.me && n !== 1 ? occs.get(S.me).label : "";
+    $("kc-occ").value = S.me && (n !== 1 || S.me !== NONE) ? occs.get(S.me).label : ""; $("kc-add").placeholder = n === 3 ? "Lägg till kompetens" : "Lägg till kompetens, t.ex. Excel";
     if (n === 1) occFind.draw(); else $("kc-occ-list").hidden = true;
     render();
-    if (scroll) requestAnimationFrame(() => (scroll === "section" ? $("kartan") : app).scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }));
+    if (scroll) requestAnimationFrame(() => (scroll === "section" && innerHeight >= 860 ? $("kartan") : app).scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }));
     if (n === 2) $("kc-go").focus({ preventScroll: true });
+    focusNav();
   }
   function pickOcc(id, fromHero) {
     if (S.me !== id) { const was = S.me === NONE ? { mine: S.mine, also: S.also } : null;  // started without an occupation: what was marked stays
       prev = S.me && !was ? { id: S.me, mine: S.mine, also: S.also, gave: new Map(alsoGave) } : null; S.me = id; S.sel = null; S.mine = initMine(id);
       if (was) { was.mine.forEach(x => S.mine.add(x)); S.also = was.also.filter(a => a !== id); } else { S.also = []; alsoGave.clear(); }
-      S.goals = S.goals.filter(g => g !== id); fresh = new Set(); freshWhy = ""; same = ""; }
+      S.goals = S.goals.filter(g => g !== id); S.step = null; fresh = new Set(); freshWhy = ""; same = ""; }
     $("kc-add").disabled = false; browse = null; drawFields();
     if (step === 3) { $("kc-occ").value = occs.get(id).label; $("kc-occ").blur(); render(); if (fromHero) $("app").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); return; }
     setStep(2, fromHero ? "section" : null);
   }
-  $("kc-steps").onclick = e => { const b = e.target.closest("[data-go]"); if (b && !b.disabled) setStep(Number(b.dataset.go)); };
-  $("kc-go").onclick = () => { if (S.me) setStep(3, "frame"); };
+  $("kc-steps").onclick = e => { const b = e.target.closest("[data-go]"); if (b && !b.disabled) setStep(Number(b.dataset.go), "frame"); };
+  $("kc-go").onclick = () => { if (S.me) { setStep(3, "frame"); refocus(); } };
   $("kc-none").onclick = () => pickOcc(NONE);
   matchMedia("(max-width: 639px)").addEventListener("change", () => render());
+  // on a laptop the map step fills the screen: the site's menu slides away while the tool is at the top of the window, and comes back when you scroll off it
+  const wide = matchMedia("(min-width: 1024px)"), focusNav = () => { const r = $("app").getBoundingClientRect(); document.documentElement.classList.toggle("kc-focus", step === 3 && wide.matches && r.top < 80 && r.bottom > innerHeight * 0.6); };
+  addEventListener("scroll", focusNav, { passive: true });
+  // a resized window, or the menu's own link to the map: the map step is put back in its frame
+  addEventListener("resize", () => { if (document.documentElement.classList.contains("kc-focus")) $("app").scrollIntoView({ block: "start" }); focusNav(); });
+  document.addEventListener("click", e => { const a = e.target.closest('a[href="#kartan"]'); if (a && step === 3 && wide.matches) { e.preventDefault(); $("app").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); } });
   new ResizeObserver(() => { if (step === 3 && !matchMedia("(max-width: 639px)").matches && mapFs(map) !== orbit.fs) render(); }).observe(map);
   drawFields();
   setStep(1);
