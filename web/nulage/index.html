@@ -226,8 +226,13 @@
 .kc__more { font-size: 14px; color: var(--u-ink); text-underline-offset: 3px; }
 .kc__side { position: relative; border-left: 1px solid var(--u-line); min-width: 0; }
 #kc-card { scroll-margin-top: calc(var(--nav, 72px) + 8px); }
-.kc__card { padding: 24px; display: grid; gap: 20px; align-content: start; min-width: 0; }
+.kc__card { --kc-pad: 24px; padding: var(--kc-pad); display: grid; gap: 20px; align-content: start; min-width: 0; }
 .kc__card-b { display: grid; gap: 20px; }
+/* two surfaces: what to do on white at the top, the rest about the job on the ground below it */
+.kc__main { display: grid; gap: 20px; margin: calc(-1 * var(--kc-pad)) calc(-1 * var(--kc-pad)) 0; padding: var(--kc-pad); background: #fff; border-bottom: 1px solid var(--u-line); }
+.kc__more { display: grid; gap: 20px; }
+.kc__more-h { margin: 0; font: 500 15px/1.3 var(--font-display); letter-spacing: -0.005em; color: var(--u-ink); }
+.kc__more .kc__jobs li a:hover { background: var(--u-fill-2); }
 /* the facts about a job, as a short table: outlook, pay, field, and why it is on the map */
 .kc__facts { margin: 0; display: grid; gap: 9px; font-size: 14px; line-height: 1.4; }
 .kc__facts > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; }
@@ -501,7 +506,7 @@ main > .hero { z-index: 3; }
   .app[data-step="3"] .kc__legend { padding: 4px 24px 10px; }
   .app[data-step="3"] #kc-chips .kc__chip:nth-child(n+11):not([aria-pressed="true"]) { display: none; }
   .kc__mapcol > svg.kc-map { min-height: 340px; }
-  .kc__card-b { gap: 16px; }
+  .kc__card-b, .kc__main, .kc__more { gap: 16px; }
 }
 </style>
 </head>
@@ -1459,12 +1464,12 @@ main > .hero { z-index: 3; }
   $("kc-card").addEventListener("scroll", moreBelow, { passive: true }); new ResizeObserver(moreBelow).observe($("kc-card"));
   function drawCard() {
     if (S.sel === ME && S.me === NONE) { const k = S.mine.size;
-      $("kc-card").innerHTML = `<div class="kc__card-b"><div class="kc__head"><div><p class="kc__title">Du</p><p>Inget yrke valt</p></div></div>
+      $("kc-card").innerHTML = `<div class="kc__card-b"><div class="kc__main"><div class="kc__head"><div><p class="kc__title">Du</p><p>Inget yrke valt</p></div></div>
         <p class="kc__note">${k && !onMap(ranked).some(x => !x.goal && !x.step) ? `Du har markerat ${k} ${k === 1 ? "kompetens" : "kompetenser"}. Inget yrke frågar efter just ${k === 1 ? "den" : "dem tillsammans"} än: markera fler.` : k ? `Du har markerat ${k} ${k === 1 ? "kompetens" : "kompetenser"}. Kartan visar yrken som frågar efter ${k === 1 ? "den" : "dem"}, och dina målyrken.` : "Du har inte markerat några kompetenser än. Kartan visar bara dina målyrken."} Sök ett målyrke ovanför kartan för att se vad som återstår dit.</p>
-        ${k ? `<div><p class="kc__h4">Det du har markerat</p><p class="kc__note">${[...S.mine].map(id => esc(short(id))).join(", ")}</p></div>` : ""}</div>`;
+        ${k ? `<div><p class="kc__h4">Det du har markerat</p><p class="kc__note">${[...S.mine].map(id => esc(short(id))).join(", ")}</p></div>` : ""}</div></div>`;
       shownScore = null; shownSel = null; return; }
     const m = S.sel === ME ? self(S) : ranked.find(x => x.o.id === S.sel);
-    if (!m) { $("kc-card").innerHTML = `<div class="kc__head"><div><p class="kc__title">Inga närliggande yrken än</p><p>Markera fler kompetenser ovanför kartan.</p></div></div>`; shownScore = null; return; }
+    if (!m) { $("kc-card").innerHTML = `<div class="kc__card-b"><div class="kc__main"><div class="kc__head"><div><p class="kc__title">Inga närliggande yrken än</p><p>Markera fler kompetenser ovanför kartan.</p></div></div></div></div>`; shownScore = null; return; }
     const o = outlook(m.b), t = trend(m.b), fresh = shownSel !== m.o.id;
     const bridge = m.bridge.filter(open(m)), farB = bridge.filter(b => m.far.includes(b.skillId));
     const lv = level(m.g), lvMe = level(groups.get(occs.get(S.me).groupId)), myField = S.me === NONE ? "" : groups.get(occs.get(S.me).groupId).field;
@@ -1486,17 +1491,17 @@ main > .hero { z-index: 3; }
     const HAVE_N = 6, near1 = m.goal ? stepsTo(m) : [], easy = m.goal ? easier(m).filter(t => !near1.some(n => n.x.o.id === t.x.o.id)) : [];
     // two kinds of step: a job near you today, and a job like the goal with a lower threshold
     const via = [...near1.slice(0, easy.length ? 2 : 3), ...easy.slice(0, near1.length ? 1 : 2).map(t => ({ ...t, easy: true }))];
-    $("kc-card").innerHTML = `<div class="kc__card-b${fresh ? " kc__card-in" : ""}"><div class="kc__head"><div><p class="kc__title">${brk(m.o.label)}</p><p>${m.self ? "Ditt yrke i dag · " : ""}${esc(m.g.label)}</p></div>${EXACT ? `<div class="kc__score"><span id="kc-score"></span> %<small>${m.self ? "i ditt yrke" : "matchning"}</small></div>` : `<div class="kc__score kc__score--w">${m.self ? cnt(m) : band(m.score)}<small>${m.self ? "av yrkets vanligaste kompetenser" : `du har ${cnt(m)} kompetenser`}</small></div>`}</div>
+    $("kc-card").innerHTML = `<div class="kc__card-b${fresh ? " kc__card-in" : ""}"><div class="kc__main"><div class="kc__head"><div><p class="kc__title">${brk(m.o.label)}</p><p>${m.self ? "Ditt yrke i dag · " : ""}${esc(m.g.label)}</p></div>${EXACT ? `<div class="kc__score"><span id="kc-score"></span> %<small>${m.self ? "i ditt yrke" : "matchning"}</small></div>` : `<div class="kc__score kc__score--w">${m.self ? cnt(m) : band(m.score)}<small>${m.self ? "av yrkets vanligaste kompetenser" : `du har ${cnt(m)} kompetenser`}</small></div>`}</div>
       ${m.need.length ? `<div class="kc__req"><b>Kräver ${m.need.map(id => esc(lower1(short(id)))).join(" och ")}</b><span>Behörigheten regleras i lag. Du behöver den för att få arbeta i yrket, oavsett matchning.</span></div>` : ""}
       ${bridge.length ? `<div class="kc__bridge"><span>${m.self ? `Det som stärker dig mest i ditt yrke är ${list(bridge)}.${EXACT ? ` Med ${bridge.length > 1 ? "dem" : "den"} går du från ${pct(m.score)} till ${pct(after)} %.` : ""}` : EXACT ? `Lär dig ${list(bridge)} så går du från ${pct(m.score)} till ${pct(after)} % matchning.` : bridge.length > 4 ? `${bridge.length} kompetenser ${m.reach && !hurdle(m) ? "är kvar till mycket nära" : "är kvar"}. Tyngst väger ${list(bridge.slice(0, 3))}.` : m.reach && !hurdle(m) ? `Med ${list(bridge)} är du mycket nära.` : `Det som saknas mest är ${list(bridge)}.`}</span><button type="button" class="kc__btn" data-add="${bridge.map(b => b.skillId).join(",")}">Simulera att jag lär mig ${bridge.length > 1 ? "dem" : "den"}</button></div>` : !m.need.length && m.formal.length && m.score < TARGET - 0.005 ? `<div class="kc__bridge"><span>Kvar är framför allt utbildningskravet: <b>${formal}</b>.</span></div>` : (m.need.length && m.bridge.length) || m.score < TARGET - 0.005 ? "" : `<div class="kc__bridge ok"><span>${EXACT ? `Du täcker redan minst ${pct(TARGET)} % av yrkets profil.` : hurdle(m) ? `Du har det mesta av kompetenserna yrket frågar efter. ${m.formal.length ? "Utbildningskravet" : "Utbildningsnivån"} återstår.` : "Du har redan det mesta av det yrket frågar efter."}${m.self && m.miss.length ? ` Störst skillnad gör ${list(m.miss.slice(0, 2))}.` : ""}</span></div>`}
       <div class="kc__acts">${m.self ? "" : `<button type="button" class="kc__btn kc__btn--ghost" data-goal="${m.o.id}" data-on="${m.goal ? "" : 1}">${m.goal ? "Ta bort som mål" : "Sätt som mål"}</button>${edus.get(m.o.id) ? "" : `<button type="button" class="kc__btn kc__btn--ghost" data-edus="${m.o.id}">Utbildningar</button>`}`}${jobs.get(jobKey(m.o.id)) ? "" : `<button type="button" class="kc__btn kc__btn--ghost" data-jobs="${m.o.id}">Lediga jobb</button>`}</div>
       ${via.length ? `<div class="kc__via"><p class="kc__h4">Steg på vägen</p><ul>${via.map(t => `<li><button type="button" data-step-to="${t.x.o.id}">${brk(t.x.o.label)}</button><span>${t.easy ? "Liknar målyrket, lägre krav. Ger" : "Närmare dig i dag. Ger"} ${once(t.shared).length > 3 ? `${once(t.shared).slice(0, 2).map(b => `<b>${esc(short(b.skillId))}</b>`).join(", ")} och ${once(t.shared).length - 2} till` : list(t.shared)}</span></li>`).join("")}</ul></div>` : ""}
-      <dl class="kc__facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+      </div><div class="kc__more"><p class="kc__more-h">Mer om yrket</p><dl class="kc__facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
       ${care.length ? `<div class="kc__care"><p class="kc__h4">Att tänka på</p><ul>${care.join("")}</ul></div>` : ""}
       ${m.self ? `<div><p class="kc__h4">Du har</p>${bars(m.have.slice(0, HAVE_N), "have")}${m.have.length > HAVE_N ? `<p class="kc__over">och ${m.have.length - HAVE_N} till</p>` : ""}</div>` : m.have.length ? `<details class="kc__have"${haveOpen ? " open" : ""}><summary>Det du redan har (${m.have.length})</summary>${bars(m.have.slice(0, HAVE_N), "have")}${m.have.length > HAVE_N ? `<p class="kc__over">och ${m.have.length - HAVE_N} till</p>` : ""}</details>` : ""}
       ${missFar.length && missNear.length ? `<div><p class="kc__h4">Saknas</p>${bars(missNear.slice(0, nNear), "miss")}</div><div><p class="kc__h4">Saknas, nytt område för dig</p>${bars(missFar.slice(0, 7 - nNear), "miss")}</div>` : `<div><p class="kc__h4">${missFar.length ? "Saknas, nytt område för dig" : "Saknas"}</p>${bars(m.miss.slice(0, 7), "miss")}</div>`}
       ${m.self ? "" : edusHtml(m.o)}${jobsHtml(m.o)}
-      ${unsure(m.o) ? `<p class="kc__srcnote">${unsure(m.o)}</p>` : ""}</div>`;
+      ${unsure(m.o) ? `<p class="kc__srcnote">${unsure(m.o)}</p>` : ""}</div></div>`;
     if (fresh) $("kc-card").scrollTop = 0; moreBelow();
     { const sc = $("kc-card").querySelector(".kc__score"), box = $("kc-card").querySelector(".kc__bridge"), head = sc ? sc.textContent : "", boxKey = box ? box.className + "|" + box.textContent : "";
       if (!fresh && sc && head !== shownHead) sc.classList.add("kc__swap");
