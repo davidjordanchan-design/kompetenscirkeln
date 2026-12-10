@@ -129,6 +129,57 @@
 .kc-map .occ .ping { fill: none; stroke: var(--kc-ink); stroke-width: 1.5; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; }
 .kc-map .occ.is-new .ping { animation: kc-ping .9s var(--kc-ease) .4s 1 backwards; }
 @keyframes kc-ping { from { opacity: .4; transform: scale(1); } to { opacity: 0; transform: scale(1.5); } }
+/* inside a job: one dot per skill in its profile, the most asked-for largest and in the middle. The ones you have are filled */
+.kc-map .kd { fill: var(--kc-ink); fill-opacity: .13; pointer-events: none; transform-box: fill-box; transform-origin: center; transition: fill-opacity .3s ease; }
+.kc-map .kd.on { fill-opacity: .8; animation: kc-kd .5s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+.kc-map .kd.on.now { animation: none; }
+@keyframes kc-kd { from { fill-opacity: .13; transform: scale(.2); } }
+.kc-map:not(.fx-dots) .kds, .kc-map:not(.is-plain) .kds { display: none; }
+/* the other way to fill a job: a level that rises with how much of the job you have */
+.kc-map .lvl { pointer-events: none; } .kc-map:not(.fx-level) .lvl, .kc-map:not(.is-plain) .lvl { display: none; }
+.kc-map .lvl path { fill: var(--kc-unk-s); fill-opacity: .8; }
+.kc-map .o-high .lvl path { fill: var(--kc-high-s); } .kc-map .o-mid .lvl path { fill: var(--kc-mid-s); } .kc-map .o-low .lvl path { fill: var(--kc-low-s); }
+.kc-map#kc-map.fx-level:not(.is-paused) .lvl path { animation: kc-wave 5.5s linear infinite; }
+@keyframes kc-wave { to { transform: translateX(-52px); } }
+/* a skill you point at (in the row above the map or in the card) picks out the jobs that ask for it */
+.kc-map .kd { transition: fill-opacity .3s ease, transform .25s var(--kc-ease); }
+.kc-map.is-skill .occ:not(.has-skill) :is(.core, .name) { opacity: .4; }
+.kc-map.is-skill .kd { fill-opacity: .08; }
+.kc-map.is-skill .kd.hl { fill: var(--kc-have); fill-opacity: 1; transform: scale(2.1); }
+.kc-map.is-skill .occ.has-skill .halo { fill: var(--kc-have); fill-opacity: .14; }
+/* the jobs drift a little where they stand, each at its own pace */
+.kc-map.fx-float:not(.is-paused) .occ .core { animation: kc-float var(--fd, 7s) ease-in-out var(--fl, 0s) infinite; }
+@keyframes kc-float { 0%, 100% { translate: 0 0; } 50% { translate: var(--fx, 0) var(--fy, -3px); } }
+@media (max-width: 639px) { .kc-map .occ .core, .kc-map .lvl path { animation: none !important; } }
+/* a skill you tick shoots out from you to every job that asks for it, and the job answers with a ring */
+.kc-map .pulse { stroke: var(--kc-have); stroke-width: 4; stroke-linecap: round; pointer-events: none; }
+.kc-map .pulse.back { stroke: var(--kc-soft); stroke-width: 3; }
+/* the job you point at: a thin dotted line reaches out to it from you, before you choose */
+.kc-map .aim { stroke: var(--kc-ink); stroke-width: 1.75; stroke-dasharray: .1 6; stroke-linecap: round; pointer-events: none; }
+.kc-map .occ .hit { fill: none; stroke: var(--kc-have); stroke-width: 2; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; }
+.kc-map .occ.is-hit .hit { animation: kc-hit .5s var(--kc-ease) both; } .kc-map .occ.by-sel .hit { stroke: var(--kc-ink); }
+@keyframes kc-hit { from { opacity: .7; transform: scale(.85); } to { opacity: 0; transform: scale(1.3); } }
+.kc-map .me.kick .me-dot { animation: kc-kick .4s var(--kc-ease); transform-box: fill-box; transform-origin: center; }
+@keyframes kc-kick { 40% { transform: scale(1.14); } }
+/* life in the map: the middle breathes, and a loose flock circles in the background. Both stop with the pause button */
+.kc-map .me .breath { fill: none; stroke: var(--kc-ink); stroke-width: 1.5; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; }
+.kc-map.fx-breath:not(.is-paused):not(.static) .me .breath { animation: kc-breath 4.2s var(--kc-ease) infinite; }
+@keyframes kc-breath { 0% { opacity: .26; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.75); } }
+.kc-map .sky { transition: opacity .6s ease; } .kc-map .sky path { fill: #2f7a4a; pointer-events: none; }
+.kc-map:not(.fx-flock) .sky { opacity: 0; }
+@media (max-width: 639px) { .kc-map .sky { display: none; } .kc-map .me .breath { animation: none !important; } }
+.kc__pause { margin-left: auto; flex: none; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 1px solid var(--u-line-2); border-radius: 50%; background: #fff; color: var(--u-muted); cursor: pointer; }
+.kc__pause:hover { color: var(--u-ink); } .kc__pause[hidden] { display: none; } .kc__pause svg { width: 10px; height: 10px; }
+.kc__pause .p { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; } .kc__pause .s { fill: currentColor; display: none; }
+.kc__pause[aria-pressed="true"] .p { display: none; } .kc__pause[aria-pressed="true"] .s { display: block; }
+.kc__kdmark { width: 7px; height: 7px; border-radius: 50%; background: var(--kc-ink); opacity: .8; }
+/* the panel that switches the map's motion on and off part by part (Shift+L): for comparing, not for visitors */
+.kc-labb { position: fixed; left: 16px; bottom: 16px; z-index: 90; display: grid; gap: 8px; justify-items: start; font: 400 13px/1.3 var(--font-text); color: #1b1d1c; }
+.kc-labb[hidden], .kc-labb__b[hidden] { display: none; }
+.kc-labb__t { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 1px solid #dcdedc; border-radius: 50%; background: #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, .1); color: #1b1d1c; cursor: pointer; }
+.kc-labb__t svg { width: 18px; height: 18px; fill: #fff; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.kc-labb__b { order: -1; display: grid; gap: 6px; padding: 12px 14px; border: 1px solid #dcdedc; border-radius: 12px; background: #fff; box-shadow: 0 8px 30px rgba(0, 0, 0, .12); }
+.kc-labb b { font-weight: 500; } .kc-labb label { display: flex; align-items: center; gap: 8px; cursor: pointer; } .kc-labb small { color: #6b706c; margin-top: 4px; }
 .kc-map .lock circle { fill: #fff; stroke: #d9c48c; stroke-width: 1.25; }
 .kc-map .lock rect { fill: var(--kc-ink); }
 .kc-map .lock path { fill: none; stroke: var(--kc-ink); stroke-width: 1.5; }
@@ -488,6 +539,29 @@ main > .hero { z-index: 3; }
   .kc__side.is-more::after { opacity: 1; }
   .kc__list { display: none; }
 }
+/* the card in two places (class kc-under on the tool): beside the map only what you do next, without scrolling; under the map,
+   across the whole width, "Mer om yrket". The boxes of the side column are dissolved so that the two halves of the card
+   can sit in the map's own grid; the markup, and with it every handler and test, is the same as when it was one column.
+   The first row is as high as the screen has room for (--kc-row, set by fitRow) and grows only if the map needs more */
+.kc__down { display: none; } .kc__col { display: contents; }
+@media (min-width: 1024px) {
+  .app.kc-under[data-step="3"] { min-height: 0; }
+  .kc-under .kc__body { grid-template-rows: minmax(var(--kc-row, 560px), auto) auto; }
+  .kc-under .kc__side, .kc-under .kc__card, .kc-under .kc__card-b { display: contents; }
+  .kc-under .kc__side::after { content: none; }
+  .kc-under .kc__mapcol { grid-column: 1; grid-row: 1; }
+  .kc-under .kc__main { grid-column: 2; grid-row: 1; contain: size; display: flex; flex-direction: column; margin: 0; padding: 24px; border-left: 1px solid var(--u-line); border-bottom: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--u-fill-3) transparent; }
+  .kc-under .kc__main > * { flex: none; }
+  .kc-under .kc__more { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 48px; align-items: start; padding: 28px 24px 32px; border-top: 1px solid var(--u-line); scroll-margin: calc(var(--nav, 72px) + 12px) 0 16px; }
+  .kc-under .kc__more > .kc__more-h, .kc-under .kc__more > .kc__srcnote { grid-column: 1 / -1; }
+  .kc-under .kc__col { display: grid; gap: 22px; align-content: start; min-width: 0; }
+  .kc-under .kc__more-h { font-size: 17px; }
+  .kc-under .kc__card-in > .kc__main > *, .kc-under .kc__card-in > .kc__more > * { animation: kc-card .45s var(--kc-ease) both; }
+  .kc-under .kc__down { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: auto; padding: 6px 0 0; border: 0; background: none; font: 500 13px var(--font-text); color: var(--u-muted); cursor: pointer; }
+  .kc-under .kc__down:hover { color: var(--u-ink); } .kc-under .kc__down svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+}
+@media (min-width: 1024px) and (max-width: 1199px) { .kc-under .kc__more { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; } }
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) { .kc-under .kc__card-in > .kc__main > *, .kc-under .kc__card-in > .kc__more > * { animation: none; } }
 /* the colour key sits in the bar where it fits on one line; on narrower laptops it stays in the legend under the map,
    and the card's name gets the whole width */
 @media (min-width: 1280px) { .app[data-step="3"] .kc__key { display: inline-flex; white-space: nowrap; } .kc__legend .kc__lg-sw { display: none; } }
@@ -500,6 +574,7 @@ main > .hero { z-index: 3; }
 @media (min-width: 340px) and (max-width: 639px) { .kc__head .kc__score { margin-left: auto; } }  /* under a long name the words stay flush right */
 /* a low screen (a projector at 1280 x 720, a browser with its bars showing): tighter rows above the map, so the map and the
    legend stay on the screen. The extra suggestions are cut at two rows */
+@media (min-width: 1024px) and (max-width: 1439px) and (max-height: 800px) { .kc__legend [data-k="dots"] { display: none; } }  /* one row of legend, so the map keeps its height */
 @media (min-width: 1024px) and (max-height: 800px) {
   .app[data-step="3"] .kc__tools { padding: 10px 16px; gap: 10px 24px; }
   .app[data-step="3"] .kc__status { padding-top: 10px; font-size: 14px; line-height: 1.4; min-height: calc(10px + 2 * 1.4 * 14px); }
@@ -595,12 +670,14 @@ main > .hero { z-index: 3; }
               <span class="kc__lg-sw"><i class="kc__sw o-mid"></i>Medelstora</span>
               <span class="kc__lg-sw"><i class="kc__sw o-low"></i>Små</span>
               <span class="kc__lg-sw" data-k="unknown" hidden><i class="kc__sw o-unknown"></i>Prognos saknas</span>
+              <span data-k="dots" hidden><i class="kc__kdmark"></i>Fylld prick: kompetens du har</span>
               <span data-k="flow" hidden><i class="kc__flow"></i>Vanligt yrkesbyte</span>
               <span data-k="stone" hidden><i class="kc__stone"></i>Kvar att lära</span>
               <span data-k="far" hidden><i class="kc__stone kc__stone--far"></i>Kvar att lära, nytt område för dig</span>
               <span data-k="goal" hidden><i class="kc__goalmark"></i>Målyrke</span>
               <span data-k="new" hidden><i class="kc__newmark"></i>Nytt på kartan</span>
               <span data-k="lock" hidden><svg class="kc__lock" viewBox="-7 -7 14 14" aria-hidden="true"><rect x="-4" y="-1" width="8" height="6" rx="1.2" stroke="none"/><path d="M-2.4 -1v-1.6a2.4 2.4 0 0 1 4.8 0v1.6" fill="none" stroke-width="1.5"/></svg>Kräver behörighet</span>
+              <button type="button" class="kc__pause" id="kc-pause" aria-pressed="false" aria-label="Pausa rörelsen i kartan" title="Pausa rörelsen" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path class="p" d="M3.5 2.5v7M8.5 2.5v7"/><path class="s" d="M3.5 2l6.5 4-6.5 4z"/></svg></button>
             </div>
             <ol class="kc__list" id="kc-list"></ol>
           </div>
@@ -814,6 +891,12 @@ main > .hero { z-index: 3; }
       : `Yrket har ${own}. De vägs ihop med yrkesgruppens${g ? " " + num(g) : ""} och Arbetsförmedlingens kompetenslista för yrket.`;
     return (evid(o) + g < LOW_ADS ? "Osäker profil. " : "") + how; };
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // the map's motion comes in parts that can be switched off one by one, to compare: ?fx=dots,shoot,aim,pulse,link,flock,float,breath
+  // (level in place of dots) keeps only the ones named (?fx=0 none), and Shift+L opens a small panel with a switch for each
+  const FX = { dots: true, level: false, shoot: true, aim: true, pulse: true, link: true, flock: true, float: true, breath: true };
+  { const q = new URLSearchParams(location.search).get("fx"); if (q !== null) for (const k in FX) FX[k] = q.split(",").includes(k); }
+  const applyFx = () => { document.querySelectorAll("svg.kc-map").forEach(v => { for (const k of ["dots", "level", "flock", "float", "breath"]) v.classList.toggle("fx-" + k, FX[k] && (v.id === "kc-map" || k === "dots" || k === "level")); });
+    const b = document.getElementById("kc-pause"); if (b) b.hidden = reduced || !(FX.flock || FX.breath || FX.float || FX.level); };
 
   // what a skill counts for in the match: how often it is named for the job (share), times how unusual the skill is.
   // A skill that many occupation groups have among their most common (Försäljning, AI) says little about which jobs are near
@@ -980,11 +1063,13 @@ main > .hero { z-index: 3; }
     const glow = mk("radialGradient", { id: svg.id + "-glow" }, mk("defs", {}, svg));
     mk("stop", { offset: 0, "stop-color": "#2f7a4a", "stop-opacity": 0.15 }, glow); mk("stop", { offset: 1, "stop-color": "#2f7a4a", "stop-opacity": 0 }, glow);
     mk("circle", { cx: CX, cy: CY, r: 410, fill: `url(#${svg.id}-glow)` }, svg);
-    const gRings = mk("g", { class: "rings" }, svg), gLines = mk("g", { class: "lines" }, svg), course = mk("line", { class: "course", opacity: 0 }, svg);
-    const gStones = mk("g", { class: "stones" }, svg), gOcc = mk("g", { class: "occs" }, svg);
+    mk("circle", { r: 25.2 }, mk("clipPath", { id: svg.id + "-clip" }, mk("defs", {}, svg)));
+    const gSky = live && !reduced ? mk("g", { class: "sky" }, svg) : null;
+    const gRings = mk("g", { class: "rings" }, svg), gLines = mk("g", { class: "lines" }, svg), gGhost = mk("g", {}, svg), aim = mk("line", { class: "aim", opacity: 0 }, svg), course = mk("line", { class: "course", opacity: 0 }, svg);
+    const gStones = mk("g", { class: "stones" }, svg), gPulse = mk("g", {}, svg), gOcc = mk("g", { class: "occs" }, svg);
     const gMe = mk("g", { class: "me", transform: `translate(${CX} ${CY})` }, svg), meCore = mk("g", {}, gMe);
     // you are drawn like the jobs: the fill shows the outlook for your own occupation, the ring how much of what its ads ask for you have
-    mk("circle", { class: "halo", r: 40 }, meCore); mk("circle", { class: "me-out", r: 30 }, meCore); mk("circle", { class: "track", r: 33 }, meCore);
+    mk("circle", { class: "breath", r: 36 }, meCore); mk("circle", { class: "halo", r: 40 }, meCore); mk("circle", { class: "me-out", r: 30 }, meCore); mk("circle", { class: "track", r: 33 }, meCore);
     const ARC_ME = TAU * 33, meArc = mk("circle", { class: "arc", r: 33, transform: "rotate(-90)" }, meCore), meA = { cur: { v: 0 } };
     mk("circle", { class: "me-dot", r: 20 }, meCore);
     mk("text", { class: "me-du", y: 5, "text-anchor": "middle" }, meCore).textContent = "Du";
@@ -993,10 +1078,16 @@ main > .hero { z-index: 3; }
     const msg = mk("text", { class: "msg", x: CX, y: CY + 116, "text-anchor": "middle" }, svg);
     const nodes = new Map(), rings = new Map(), anims = new Set(), needle = { cur: { a: A0, r: 0, o: 0 } };
     let stones = [], raf = 0, lastMe = null, lastSel = null, sc = null, axis = Math.PI / 2, big = 1, slots = new Map();
+    // kn: how far out the course has shot (0 to 1). pulses: skills on their way between you and a job. ghosts: the course
+    // to the job you left, on its way back in. lastMine: what was ticked at the last draw, to see what a change added
+    const kn = { cur: { k: 1 } }, pulses = new Set(), ghosts = new Set(); let lastMine = null;
+    // aimS: the dotted line to the job pointed at. rally: the job the flock gathers round for a moment when it becomes very near
+    const aimS = { nd: null, cur: { k: 0, o: 0 } }; let rally = null, nearSel = false;
+    const e3 = k => 1 - Math.pow(1 - k, 3), e4 = k => 1 - Math.pow(1 - k, 4), eIn = k => k * k, eBack = k => 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2);
 
     // every moving thing has `cur`, the numbers it is drawn from. go() glides them to new values from wherever they are
-    function go(it, to, dur, delay, done) {
-      it.done = done;
+    function go(it, to, dur, delay, done, ease) {
+      it.done = done; it.ease = ease;
       if (still) { Object.assign(it.cur, to); anims.delete(it); if (done) done(); return; }
       it.from = { ...it.cur }; it.to = to; it.t0 = performance.now() + (delay || 0); it.dur = dur;
       anims.add(it); if (!raf) raf = requestAnimationFrame(tick);
@@ -1004,7 +1095,7 @@ main > .hero { z-index: 3; }
     function tick(t) {
       raf = 0;
       for (const it of [...anims]) {
-        const k = Math.min(1, Math.max(0, (t - it.t0) / it.dur)), e = 1 - Math.pow(1 - Math.pow(k, 1.5), 3);  // a soft start and a long, settling end
+        const k = Math.min(1, Math.max(0, (t - it.t0) / it.dur)), e = it.ease ? it.ease(k) : 1 - Math.pow(1 - Math.pow(k, 1.5), 3);  // a soft start and a long, settling end, unless the thing has its own curve
         for (const p in it.to) it.cur[p] = it.from[p] + (it.to[p] - it.from[p]) * e;
         if (k === 1) { anims.delete(it); if (it.done) it.done(); }
       }
@@ -1020,6 +1111,7 @@ main > .hero { z-index: 3; }
         nd.g.setAttribute("transform", `translate(${(CX + c.r * Math.cos(c.a)).toFixed(1)} ${(CY + c.r * Math.sin(c.a)).toFixed(1)})`);
         nd.g.setAttribute("opacity", c.o.toFixed(3));
         nd.core.setAttribute("transform", `scale(${c.s.toFixed(3)})`);
+        nd.lv.setAttribute("transform", `translate(0 ${(26 - 52 * Math.min(1, c.v)).toFixed(1)})`);
         nd.arc.setAttribute("stroke-dasharray", `${(c.v * ARC).toFixed(1)} ${ARC}`); nd.arc.setAttribute("opacity", c.v > 0.004 ? 1 : 0);
         const p = Math.round(c.v * 100); if (EXACT && p !== nd.p) nd.pct.textContent = nd.p = p;
         nd.lab.setAttribute("transform", `translate(0 ${c.ly.toFixed(1)})`); nd.lab.setAttribute("opacity", nd.lb.cur.o.toFixed(3));
@@ -1028,9 +1120,18 @@ main > .hero { z-index: 3; }
         if (r1 > r0) for (const l of nd.sp.children) seg(l, c.a, r0, r1);
       }
       const nc = needle.cur, n1 = nc.r - 41 * big, on = n1 > r0 + 4;
-      course.setAttribute("opacity", on ? nc.o.toFixed(3) : 0); if (on) seg(course, nc.a, r0, n1);
-      for (const s of stones) { const rr = r0 + s.cur.t * (n1 - r0);
-        s.el.setAttribute("cx", (CX + rr * Math.cos(nc.a)).toFixed(1)); s.el.setAttribute("cy", (CY + rr * Math.sin(nc.a)).toFixed(1)); s.el.setAttribute("opacity", on ? (s.cur.o * nc.o).toFixed(3) : 0); }
+      course.setAttribute("opacity", on ? nc.o.toFixed(3) : 0); if (on) seg(course, nc.a, r0, r0 + kn.cur.k * (n1 - r0));
+      // a stone that leaves when you choose another job stays where it was (fix) while it fades; the others ride the course
+      for (const s of stones) { const a = s.fix ? s.fix.a : nc.a, rr = s.fix ? s.fix.rr : r0 + s.cur.t * (n1 - r0);
+        s.el.setAttribute("cx", (CX + rr * Math.cos(a)).toFixed(1)); s.el.setAttribute("cy", (CY + rr * Math.sin(a)).toFixed(1)); s.el.setAttribute("r", Math.max(0, 5.5 * big * s.cur.p).toFixed(2));
+        s.el.setAttribute("opacity", s.fix ? s.cur.o.toFixed(3) : on ? (s.cur.o * nc.o).toFixed(3) : 0); }
+      if (aimS.nd) { const c = aimS.nd.cur; seg(aim, c.a, r0, r0 + aimS.cur.k * Math.max(0, c.r - 37 * c.s - r0)); }
+      aim.setAttribute("opacity", aimS.nd ? aimS.cur.o.toFixed(3) : 0);
+      for (const g of ghosts) { seg(g.el, g.a, r0, r0 + g.cur.k * g.len); g.el.setAttribute("opacity", g.cur.o.toFixed(3)); }
+      // a skill on its way: a short streak whose head runs from you to the job (or back, when you untick it)
+      for (const p of pulses) { const c = p.nd.cur, L = c.r - 33 * c.s - r0, t = p.cur.t, h = p.back ? 1 - t : t, len = 0.05 + 0.24 * (1 - t), tail = p.back ? Math.min(1, h + len) : Math.max(0, h - len);
+        if (L < 6 || t <= 0) { p.el.setAttribute("opacity", 0); continue; }
+        seg(p.el, c.a, r0 + tail * L, r0 + h * L); p.el.setAttribute("opacity", (c.o * Math.min(1, (1 - t) * 7)).toFixed(3)); }
       for (const rg of rings.values()) { const r = rg.cur.r;
         rg.c.setAttribute("r", r.toFixed(1)); rg.g.setAttribute("opacity", rg.cur.o.toFixed(3));
         rg.t.setAttribute("x", (CX + r * Math.cos(axis)).toFixed(1)); rg.t.setAttribute("y", (CY + r * Math.sin(axis) + 4.5).toFixed(1)); }
@@ -1040,19 +1141,85 @@ main > .hero { z-index: 3; }
       const g = mk("g", { class: "occ", "data-occ": id, opacity: 0 }, gOcc);
       if (live) { g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); }
       const core = mk("g", { class: "core" }, g);
-      mk("circle", { class: "halo", r: 40 }, core); mk("circle", { class: "dot", r: 26 }, core); mk("circle", { class: "track", r: 31 }, core);
+      mk("circle", { class: "halo", r: 40 }, core); mk("circle", { class: "dot", r: 26 }, core);
+      const lv = mk("g", {}, mk("g", { class: "lvl", "clip-path": `url(#${svg.id}-clip)` }, core)); mk("path", { d: "M-26 0q13 -3.4 26 0t26 0t26 0t26 0V60H-26Z", style: `animation-delay:-${(Math.random() * 5).toFixed(2)}s` }, lv);
+      core.style.cssText = `--fd:${(6 + Math.random() * 4).toFixed(1)}s;--fl:-${(Math.random() * 8).toFixed(1)}s;--fx:${(Math.random() * 5 - 2.5).toFixed(1)}px;--fy:${(Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 1.5).toFixed(1)}px`;
+      const kds = mk("g", { class: "kds" }, core); mk("circle", { class: "track", r: 31 }, core); mk("circle", { class: "hit", r: 31 }, core);
       const arc = mk("circle", { class: "arc", r: 31, transform: "rotate(-90)" }, core), pct = mk("text", { class: "pct", y: 5.5, "text-anchor": "middle" }, core);
       const lock = mk("g", { class: "lock", transform: "translate(25 -25)" }, core);
       mk("circle", { r: 9.5 }, lock); mk("rect", { x: -4, y: -1, width: 8, height: 6, rx: 1.2 }, lock); mk("path", { d: "M-2.4 -1v-1.6a2.4 2.4 0 0 1 4.8 0v1.6" }, lock);
       mk("circle", { class: "goalring", r: 38 }, core); mk("circle", { class: "ping", r: 31 }, core); mk("circle", { class: "new", cx: -24, cy: -24, r: 6 }, core);
       const lab = mk("g", { class: "lab" }, g), sp = mk("g", { class: "sp", opacity: 0 }, gLines);
       mk("line", { class: "flow" }, sp); mk("line", { class: "flow-dots" }, sp); mk("line", { class: "spoke" }, sp);
-      const nd = { g, core, arc, pct, lab, sp, name: mk("text", { class: "name" }, lab), sub: mk("text", { class: "sub" }, lab), lb: { cur: { o: 1 } }, p: -1 };
+      const nd = { g, core, arc, pct, lab, sp, kds, lv, kd: new Map(), kkey: null, name: mk("text", { class: "name" }, lab), sub: mk("text", { class: "sub" }, lab), lb: { cur: { o: 1 } }, p: -1 };
       nodes.set(id, nd);
       return nd;
     }
+    // the dots inside a job: its profile as a seed head, heaviest first from the middle out, larger the more it is asked for
+    function seeds(nd, m, quiet, wait) {
+      const prof = [...m.have, ...m.miss].sort((a, b) => wt(b) - wt(a)), key = prof.map(x => x.skillId).join(), N = prof.length;
+      let born = false;
+      if (nd.kkey !== key) { nd.kds.textContent = ""; nd.kd = new Map(); nd.kkey = key; born = true; const top = Math.max(1e-9, ...prof.map(wt));
+        prof.forEach((x, i) => { const r = N > 1 ? 19.5 * Math.sqrt((i + 0.5) / N) : 0, a = i * 2.39996 - 1.1;
+          nd.kd.set(x.skillId, mk("circle", { class: "kd", "data-s": x.skillId, cx: (r * Math.cos(a)).toFixed(1), cy: (r * Math.sin(a)).toFixed(1), r: (1.7 + 2 * Math.sqrt(wt(x) / top)).toFixed(1) }, nd.kds)); }); }
+      const have = new Set(m.have.map(x => x.skillId));
+      for (const [sid, el] of nd.kd) { const on = have.has(sid); if (on === el.classList.contains("on")) continue;
+        el.style.animationDelay = on && wait.has(sid) ? wait.get(sid) + "ms" : ""; el.classList.toggle("on", on); el.classList.toggle("now", on && (born || quiet)); }
+      return have;
+    }
+    // the skill pointed at outside the map: the jobs that ask for it stay lit and its dot in each of them grows
+    let linked = null;
+    function mark() { const on = Boolean(linked) && FX.link && [...nodes.values()].some(nd => nd.kd.has(linked)); svg.classList.toggle("is-skill", on);
+      for (const nd of nodes.values()) { nd.g.classList.toggle("has-skill", on && nd.kd.has(linked)); for (const [sid, el] of nd.kd) el.classList.toggle("hl", on && sid === linked); } }
+    function land(nd, sel) { nd.g.classList.toggle("by-sel", Boolean(sel)); nd.g.classList.remove("is-hit"); void nd.g.getBoundingClientRect(); nd.g.classList.add("is-hit"); }
+    function pulse(nd, j, back) {
+      const p = { el: mk("line", { class: "pulse" + (back ? " back" : ""), opacity: 0 }, gPulse), nd, back, cur: { t: 0 } }; pulses.add(p);
+      go(p, { t: 1 }, back ? 420 : 520, j * 90, () => { p.el.remove(); pulses.delete(p); if (!back && nodes.get(nd.g.dataset.occ) === nd) land(nd); }, back ? e3 : e4);
+    }
 
-    return function update(S, ranked) {
+    // life in the background: a flock that roams the map, is drawn to the pointer and scatters when a skill shoots out.
+    // Only on the live map, on screens with room for the pause button, and only while the map is in sight
+    const birds = [], ptr = { x: 0, y: 0, on: false }; let skyRaf = 0, skyT = 0, seen = true;
+    if (gSky) {
+      for (let i = 0; i < 26; i++) { const a = Math.random() * TAU, r = 150 + Math.random() * 260, k = i < 4 ? 2 + Math.random() * 0.7 : 0.9 + Math.random() * 0.9;
+        birds.push({ x: CX + r * Math.cos(a), y: CY + r * Math.sin(a), vx: -Math.sin(a), vy: Math.cos(a), k, sp: 0.85 + Math.random() * 0.4, w: Math.random() * TAU, ph: Math.random() * TAU, boost: 0,
+          el: mk("path", { d: "M7 0L-5 -4.6L-2.4 0L-5 4.6Z", "fill-opacity": (0.16 + 0.26 * Math.random()).toFixed(2) }, gSky) }); }
+      svg.addEventListener("pointermove", e => { const m = svg.getScreenCTM(); if (!m || !m.a) return; ptr.x = (e.clientX - m.e) / m.a; ptr.y = (e.clientY - m.f) / m.d; ptr.on = e.pointerType !== "touch"; });
+      svg.addEventListener("pointerleave", () => (ptr.on = false));
+      if ("IntersectionObserver" in window) new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; fly(); }).observe(svg);
+    }
+    const flying = () => Boolean(gSky) && FX.flock && seen && !small.matches && svg.clientWidth > 0 && !svg.classList.contains("is-paused");
+    function fly() { if (!skyRaf && flying()) { skyT = 0; skyRaf = requestAnimationFrame(sky); } }
+    function scatter() { for (const b of birds) { const rx = b.x - CX, ry = b.y - CY, r = Math.hypot(rx, ry) || 1; b.vx += (rx / r) * 2.2; b.vy += (ry / r) * 2.2; b.boost = 2; } }
+    function sky(t) {
+      skyRaf = 0; if (!flying()) return;
+      const dt = skyT ? Math.min(2.5, (t - skyT) / 16.7) : 1; skyT = t;
+      for (const b of birds) {
+        let ax = 0, ay = 0, cx = 0, cy = 0, mx = 0, my = 0, n = 0;
+        for (const o of birds) { if (o === b) continue; const dx = o.x - b.x, dy = o.y - b.y, d2 = dx * dx + dy * dy;
+          if (d2 < 1600) { ax -= dx / (d2 + 60) * 1.4; ay -= dy / (d2 + 60) * 1.4; }    // keep apart
+          if (d2 < 16900) { cx += o.x; cy += o.y; mx += o.vx; my += o.vy; n++; } }      // go where the ones nearby go
+        if (n) { ax += (cx / n - b.x) * 0.0007 + (mx / n - b.vx) * 0.035; ay += (cy / n - b.y) * 0.0007 + (my / n - b.vy) * 0.035; }
+        b.w += (Math.random() - 0.5) * 0.35 * dt; ax += Math.cos(b.w) * 0.014; ay += Math.sin(b.w) * 0.014;  // each has a will of its own
+        const rx = b.x - CX, ry = b.y - CY, r = Math.hypot(rx, ry) || 1;
+        const rad = r < 130 ? (130 - r) * 0.0022 : r > 400 ? (400 - r) * 0.0014 : 0;  // not over you, not out of the picture
+        ax += (-ry / r) * 0.005 + (rx / r) * rad; ay += (rx / r) * 0.005 + (ry / r) * rad;
+        if (rally && t > rally.until) rally = null;
+        if (rally) { const c = rally.nd.cur, dx = CX + c.r * Math.cos(c.a) - b.x, dy = CY + c.r * Math.sin(c.a) - b.y, d = Math.hypot(dx, dy) || 1;
+          if (d < 78) { ax += (-dy / d) * 0.1 - (dx / d) * 0.05; ay += (dx / d) * 0.1 - (dy / d) * 0.05; } else { ax += (dx / d) * 0.17; ay += (dy / d) * 0.17; b.boost = Math.max(b.boost, 1.9); } }
+        else if (ptr.on) { const dx = ptr.x - b.x, dy = ptr.y - b.y, d = Math.hypot(dx, dy) || 1;
+          if (d < 55) { ax += (-dy / d) * 0.05 - (dx / d) * 0.06; ay += (dx / d) * 0.05 - (dy / d) * 0.06; }   // circle the pointer rather than sit on it
+          else if (d < 480) { const f = 0.075 * (1 - d / 480); ax += (dx / d) * f; ay += (dy / d) * f; } }
+        if (b.x < 24) ax += 0.08; else if (b.x > 1076) ax -= 0.08; if (b.y < 24) ay += 0.08; else if (b.y > 836) ay -= 0.08;
+        b.vx += ax * dt; b.vy += ay * dt; b.boost *= Math.pow(0.95, dt);
+        const sp = Math.hypot(b.vx, b.vy) || 1, lim = Math.max(0.9 * b.sp, Math.min(1.9 * b.sp + b.boost, sp)); b.vx *= lim / sp; b.vy *= lim / sp;
+        b.x += b.vx * dt; b.y += b.vy * dt;
+        b.el.setAttribute("transform", `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${(Math.atan2(b.vy, b.vx) * 57.296).toFixed(0)}) scale(${b.k.toFixed(2)} ${(b.k * (0.7 + 0.3 * Math.sin(t * 0.009 + b.ph))).toFixed(2)})`);
+      }
+      skyRaf = requestAnimationFrame(sky);
+    }
+
+    function update(S, ranked) {
       const me = occs.get(S.me), sorted = onMap(ranked), n = sorted.length, mob = small.matches, restart = lastMe !== S.me;
       // a job keeps its place around you for as long as it stays on the map, so a change moves only what it changes:
       // a job you learn something for moves inward along its own line, and new jobs take the places that were left.
@@ -1067,6 +1234,12 @@ main > .hero { z-index: 3; }
       meCore.setAttribute("transform", `scale(${mob ? 1.3 : fs})`); meName.setAttribute("y", 62 * fs);
       meName.textContent = trunc(me.label, 26);
       const own = self(S); gMe.setAttribute("class", `me o-${outlook(own.b)}${S.sel === ME ? " is-sel" : ""}`);
+      // what this draw added to or took from what you have ticked: those skills travel between you and the jobs that ask for them
+      const mineNow = new Set(S.mine), added = lastMine && !restart ? [...mineNow].filter(x => !lastMine.has(x)) : [], gone = lastMine && !restart ? [...lastMine].filter(x => !mineNow.has(x)) : [];
+      lastMine = mineNow;
+      const burst = live && !still && FX.pulse && added.length + gone.length > 0 && added.length + gone.length <= 9;
+      if (burst && added.length) { void gMe.getBoundingClientRect(); gMe.classList.add("kick"); scatter(); }
+      fly();
       if (live) gMe.setAttribute("aria-label", `Ditt yrke, ${me.label}: du ${EXACT ? `täcker ${pct(own.score)} procent av yrkets profil` : `har ${cnt(own)} av yrkets vanligaste kompetenser`}. Visa ditt nuläge`);
       if (restart) meA.cur.v = 0; go(meA, { v: own.score }, restart ? 900 : 700);
       msg.textContent = n ? "" : "Markera fler kompetenser så visas närliggande yrken.";
@@ -1131,6 +1304,9 @@ main > .hero { z-index: 3; }
           nd.cur = restart ? { a: t.a, r: 0, o: 0, s: 0.5 * big, v: 0, ly } : { a: t.a, r: t.r + 70, o: 0, s: big, v: m.score, ly }; }
         nd.g.setAttribute("class", `occ o-${outlook(m.b)}${id === S.sel ? " is-sel" : ""}${id === S.hover ? " is-hover" : ""}${m.need.length ? " is-need" : ""}${m.goal ? " is-goal" : ""}${m.fresh ? " is-new" : ""}`);
         nd.sp.setAttribute("class", "sp" + (m.trans ? " is-trans" : ""));
+        { const mine = new Set(m.have.map(x => x.skillId)), out = burst ? added.filter(x => mine.has(x)).slice(0, 3) : [], wait = new Map(out.map((x, j) => [x, 430 + j * 90]));
+          seeds(nd, m, fresh || restart || still, wait);
+          if (burst) { out.forEach((x, j) => pulse(nd, j, false)); gone.filter(x => nd.kd.has(x)).slice(0, 3 - out.length).forEach((x, j) => pulse(nd, out.length + j, true)); } }
         nd.name.textContent = ""; nd.name.setAttribute("text-anchor", t.side > 0 ? "start" : "end");
         lines.forEach((l, j) => { mk("tspan", { x: t.side * lx, y: y1 + j * 18 * fs }, nd.name).textContent = l; });
         nd.sub.textContent = sub; nd.sub.setAttribute("x", t.side * lx); nd.sub.setAttribute("y", yEnd + 20 * fs); nd.sub.setAttribute("text-anchor", t.side > 0 ? "start" : "end");
@@ -1147,22 +1323,39 @@ main > .hero { z-index: 3; }
 
       // the course to the chosen job: it swings round like a needle when you choose another, and follows the job when the job moves
       const st = tgt.find(t => t.m.o.id === S.sel), sn = st && nodes.get(S.sel), sameSel = lastSel === S.sel && !restart;
+      { const near = Boolean(st) && st.m.score >= TARGET; if (live && !still && FX.flock && sameSel && near && !nearSel) { rally = { nd: sn, until: performance.now() + 4500 }; fly(); } nearSel = near; }
+      if (aimS.nd && (S.hover !== aimS.nd.g.dataset.occ || S.hover === S.sel)) update.aim(null);
       lastSel = S.sel;
+      // with FX.shoot the course does not swing: the old one is drawn back in to you, and the new one shoots out to the job
+      const shoot = live && !still && FX.shoot && Boolean(st) && !sameSel && !restart;
       if (st) {
-        if (restart) needle.cur = { a: st.a, r: 0, o: 0 }; else if (needle.cur.o < 0.02) needle.cur = { a: sn.cur.a, r: sn.cur.r, o: 0 };
+        if (restart) { needle.cur = { a: st.a, r: 0, o: 0 }; kn.cur.k = 1; }
+        else if (shoot) { const r0 = RD * big, nc = needle.cur, n1 = nc.r - 41 * big;
+          if (nc.o > 0.05 && n1 > r0 + 4) { const g = { el: mk("line", { class: "course" }, gGhost), a: nc.a, len: n1 - r0, cur: { k: kn.cur.k, o: nc.o } }; ghosts.add(g); go(g, { k: 0, o: 0.25 }, 240, 0, () => { g.el.remove(); ghosts.delete(g); }, eIn); }
+          for (const s of stones) { if (!s.fix) s.fix = { a: nc.a, rr: r0 + s.cur.t * (n1 - r0) };
+            if (!s.leaving) { s.leaving = true; go(s, { o: 0, p: 0.3 }, 200, 0, () => { s.el.remove(); stones = stones.filter(x => x !== s); }); } }
+          needle.cur = { a: sn.cur.a, r: sn.cur.r, o: 1 }; kn.cur.k = 0; go(kn, { k: 1 }, 460, 110, () => { if (nodes.get(S.sel) === sn) land(sn, true); }, e3); }
+        else if (needle.cur.o < 0.02) needle.cur = { a: sn.cur.a, r: sn.cur.r, o: 0 };
+        if (!shoot && !anims.has(kn)) kn.cur.k = 1;
         go(needle, { a: near(needle.cur.a, st.a), r: st.r, o: 1 }, restart ? 900 : 700, restart ? 100 + tgt.indexOf(st) * 60 : 0);
       } else go(needle, { ...needle.cur, o: 0 }, 300);
       // one stone on the course per skill left to learn. A skill you learn is drawn in to you; new ones come out from the job
       const k = st ? Math.max(0, Math.min(8, left(st.m), Math.floor((st.r - (41 + RD) * big) / (14 * big)) - 1)) : 0;
       const act = stones.filter(s => !s.leaving);
       while (act.length > k) { const s = act.shift(); s.leaving = true; go(s, sameSel ? { t: 0, o: 0 } : { t: s.cur.t, o: 0 }, sameSel ? 520 : 260, 0, () => { s.el.remove(); stones = stones.filter(x => x !== s); }); }
-      while (act.length < k) { const s = { el: mk("circle", { class: "stone" }, gStones), cur: { t: 1, o: 0 } }; stones.push(s); act.push(s); }
-      for (const s of stones) s.el.setAttribute("r", 5.5 * big);
+      while (act.length < k) { const s = { el: mk("circle", { class: "stone" }, gStones), cur: { t: 1, o: 0, p: 1 } }; stones.push(s); act.push(s); }
       const nf = st ? Math.min(k, farLeft(st.m)) : 0;  // the stones nearest the job are the skills in a field new to you
       act.forEach((s, i) => s.el.setAttribute("class", "stone" + (i >= k - nf ? " is-far" : "")));
-      act.forEach((s, i) => go(s, { t: (i + 1) / (k + 1), o: 1 }, 700, restart ? 650 + i * 50 : 0));
-      paint();
-    };
+      // on a course that shoots out, each stone pops up as the head of the line passes it
+      if (shoot) act.forEach((s, i) => { const t = (i + 1) / (k + 1); s.cur = { t, o: 0, p: 0 }; s.pop = true; go(s, { o: 1, p: 1 }, 340, 110 + 460 * (1 - Math.cbrt(1 - t)), () => (s.pop = false), eBack); });
+      else act.forEach((s, i) => { if (!s.pop) go(s, { t: (i + 1) / (k + 1), o: 1, p: 1 }, 700, restart ? 650 + i * 50 : 0); });
+      mark(); paint();
+    }
+    update.aim = id => { const nd = id && id !== lastSel && live && !still && FX.aim ? nodes.get(id) : null;
+      if (nd) { if (aimS.nd !== nd) { aimS.nd = nd; aimS.cur.k = 0; aimS.cur.o = 0; } go(aimS, { k: 1, o: 1 }, 280, 0, null, e3); }
+      else if (aimS.nd) { const was = aimS.nd; go(aimS, { o: 0 }, 160, 0, () => { if (aimS.nd === was) aimS.nd = null; }); } };
+    update.fly = fly; update.link = sid => { if (sid !== linked) { linked = sid; mark(); } }; applyFx();
+    return update;
   }
 
   const back = new Map(DS.occupations.map(o => [o.label, o.id]));
@@ -1285,7 +1478,14 @@ main > .hero { z-index: 3; }
   let fresh = new Set(), freshWhy = "", same = "", sameId = null, prev = null; const alsoGave = new Map();
   // step 3 shows the skills you have ticked, and the rest of the profile on request. keep3: what you unticked there stays in
   // view until you leave the step, so nothing vanishes under the pointer. picked: you have chosen a job on the map yourself
-  let allChips = false, keep3 = new Set(), picked = false, haveOpen = false;
+  let allChips = false, keep3 = new Set(), picked = false, haveOpen = null;  // null: not chosen by hand, so open where there is room for it
+  // UNDER: on a laptop or wider, "Mer om yrket" is a card of its own under the map instead of further down the side card.
+  // ?kort=sida gives the side card back, and the panel (Shift+L) has a switch
+  let UNDER = new URLSearchParams(location.search).get("kort") !== "sida";
+  const under = () => UNDER && matchMedia("(min-width: 1024px)").matches;
+  // the row with the map and the side card is as high as the screen has room for under the rows above it
+  const fitRow = () => { const app = $("app"), body = $("kc-body"); app.classList.toggle("kc-under", UNDER); if (!under() || body.hidden) return;
+    const top = body.getBoundingClientRect().top - app.getBoundingClientRect().top; body.style.setProperty("--kc-row", Math.max(420, Math.max(600, innerHeight - 24) - top) + "px"); };
   const topIds = () => ranked.slice(0, N_MAP).map(m => m.o.id);
   function change(fn, why, sid) {
     const before = new Set(topIds()); fn();
@@ -1476,7 +1676,7 @@ main > .hero { z-index: 3; }
     const missNear = m.miss.filter(x => !m.far.includes(x.skillId)), missFar = m.miss.filter(x => m.far.includes(x.skillId)), nNear = Math.min(missNear.length, Math.max(3, 7 - Math.min(missFar.length, 4)));
     const after = bridge.length ? score([...m.have, ...m.miss], new Set([...S.mine, ...bridge.map(b => b.skillId)])).score : m.score;
     const list = arr => once(arr).map(b => `<b>${esc(short(b.skillId))}</b>`).reduce((s, x, i, a) => s + (i === 0 ? "" : i === a.length - 1 ? " och " : ", ") + x, "");
-    const bars = (arr, kind) => arr.length ? `<ul class="kc__bars ${kind}${EXACT ? "" : " kc__bars--plain"}">${arr.map(s => `<li><span class="n">${esc(short(s.skillId))}</span><span class="kc__bar-i"><i data-w="${Math.min(100, s.share * 100)}"></i></span>${EXACT ? `<span class="v">${pct(s.share)} %</span>` : ""}${kind === "miss" ? `<button type="button" class="kc__plus" data-add="${s.skillId}" aria-label="Simulera att du lär dig ${esc(short(s.skillId))}">+</button>` : ""}</li>`).join("")}</ul>` : `<p class="kc__h4">${kind === "have" ? "Inga av yrkets kärnkompetenser än." : "Inget saknas."}</p>`;
+    const bars = (arr, kind) => arr.length ? `<ul class="kc__bars ${kind}${EXACT ? "" : " kc__bars--plain"}">${arr.map(s => `<li data-sk="${s.skillId}"><span class="n">${esc(short(s.skillId))}</span><span class="kc__bar-i"><i data-w="${Math.min(100, s.share * 100)}"></i></span>${EXACT ? `<span class="v">${pct(s.share)} %</span>` : ""}${kind === "miss" ? `<button type="button" class="kc__plus" data-add="${s.skillId}" aria-label="Simulera att du lär dig ${esc(short(s.skillId))}">+</button>` : ""}</li>`).join("")}</ul>` : `<p class="kc__h4">${kind === "have" ? "Inga av yrkets kärnkompetenser än." : "Inget saknas."}</p>`;
     const prevWidths = new Map([...$("kc-card").querySelectorAll(".kc__bar-i i")].map(i => [i.closest("li").querySelector(".n").textContent + i.closest("ul").className, i.style.width]));
     // the facts first, as a short table; then the one thing to do; then what to keep in mind, as one list; the details last
     const facts = [["Jobbmöjligheter", `<i class="kc__sw o-${o}" aria-hidden="true"></i>${OUT_S[o]}${t ? `, ${TR_S[t]} på fem år` : ""}${S.lan === "00" ? "" : `<small>${esc(cap(LAN[S.lan] || "län " + S.lan))}</small>`}`],
@@ -1496,10 +1696,11 @@ main > .hero { z-index: 3; }
       ${bridge.length ? `<div class="kc__bridge"><span>${m.self ? `Det som stärker dig mest i ditt yrke är ${list(bridge)}.${EXACT ? ` Med ${bridge.length > 1 ? "dem" : "den"} går du från ${pct(m.score)} till ${pct(after)} %.` : ""}` : EXACT ? `Lär dig ${list(bridge)} så går du från ${pct(m.score)} till ${pct(after)} % matchning.` : bridge.length > 4 ? `${bridge.length} kompetenser ${m.reach && !hurdle(m) ? "är kvar till mycket nära" : "är kvar"}. Tyngst väger ${list(bridge.slice(0, 3))}.` : m.reach && !hurdle(m) ? `Med ${list(bridge)} är du mycket nära.` : `Det som saknas mest är ${list(bridge)}.`}</span><button type="button" class="kc__btn" data-add="${bridge.map(b => b.skillId).join(",")}">Simulera att jag lär mig ${bridge.length > 1 ? "dem" : "den"}</button></div>` : !m.need.length && m.formal.length && m.score < TARGET - 0.005 ? `<div class="kc__bridge"><span>Kvar är framför allt utbildningskravet: <b>${formal}</b>.</span></div>` : (m.need.length && m.bridge.length) || m.score < TARGET - 0.005 ? "" : `<div class="kc__bridge ok"><span>${EXACT ? `Du täcker redan minst ${pct(TARGET)} % av yrkets profil.` : hurdle(m) ? `Du har det mesta av kompetenserna yrket frågar efter. ${m.formal.length ? "Utbildningskravet" : "Utbildningsnivån"} återstår.` : "Du har redan det mesta av det yrket frågar efter."}${m.self && m.miss.length ? ` Störst skillnad gör ${list(m.miss.slice(0, 2))}.` : ""}</span></div>`}
       <div class="kc__acts">${m.self ? "" : `<button type="button" class="kc__btn kc__btn--ghost" data-goal="${m.o.id}" data-on="${m.goal ? "" : 1}">${m.goal ? "Ta bort som mål" : "Sätt som mål"}</button>${edus.get(m.o.id) ? "" : `<button type="button" class="kc__btn kc__btn--ghost" data-edus="${m.o.id}">Utbildningar</button>`}`}${jobs.get(jobKey(m.o.id)) ? "" : `<button type="button" class="kc__btn kc__btn--ghost" data-jobs="${m.o.id}">Lediga jobb</button>`}</div>
       ${via.length ? `<div class="kc__via"><p class="kc__h4">Steg på vägen</p><ul>${via.map(t => `<li><button type="button" data-step-to="${t.x.o.id}">${brk(t.x.o.label)}</button><span>${t.easy ? "Liknar målyrket, lägre krav. Ger" : "Närmare dig i dag. Ger"} ${once(t.shared).length > 3 ? `${once(t.shared).slice(0, 2).map(b => `<b>${esc(short(b.skillId))}</b>`).join(", ")} och ${once(t.shared).length - 2} till` : list(t.shared)}</span></li>`).join("")}</ul></div>` : ""}
-      </div><div class="kc__more"><p class="kc__more-h">Mer om yrket</p><dl class="kc__facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-      ${care.length ? `<div class="kc__care"><p class="kc__h4">Att tänka på</p><ul>${care.join("")}</ul></div>` : ""}
-      ${m.self ? `<div><p class="kc__h4">Du har</p>${bars(m.have.slice(0, HAVE_N), "have")}${m.have.length > HAVE_N ? `<p class="kc__over">och ${m.have.length - HAVE_N} till</p>` : ""}</div>` : m.have.length ? `<details class="kc__have"${haveOpen ? " open" : ""}><summary>Det du redan har (${m.have.length})</summary>${bars(m.have.slice(0, HAVE_N), "have")}${m.have.length > HAVE_N ? `<p class="kc__over">och ${m.have.length - HAVE_N} till</p>` : ""}</details>` : ""}
-      ${missFar.length && missNear.length ? `<div><p class="kc__h4">Saknas</p>${bars(missNear.slice(0, nNear), "miss")}</div><div><p class="kc__h4">Saknas, nytt område för dig</p>${bars(missFar.slice(0, 7 - nNear), "miss")}</div>` : `<div><p class="kc__h4">${missFar.length ? "Saknas, nytt område för dig" : "Saknas"}</p>${bars(m.miss.slice(0, 7), "miss")}</div>`}
+      <button type="button" class="kc__down" data-down>Mer om yrket<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M2.5 7L6 10.5 9.5 7"/></svg></button>
+      </div><div class="kc__more"><p class="kc__more-h">Mer om yrket</p><div class="kc__col"><dl class="kc__facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+      ${care.length ? `<div class="kc__care"><p class="kc__h4">Att tänka på</p><ul>${care.join("")}</ul></div>` : ""}</div>
+      ${m.self || m.have.length ? `<div class="kc__col">` : ""}${m.self ? `<div><p class="kc__h4">Du har</p>${bars(m.have.slice(0, HAVE_N), "have")}${m.have.length > HAVE_N ? `<p class="kc__over">och ${m.have.length - HAVE_N} till</p>` : ""}</div>` : m.have.length ? `<details class="kc__have"${(haveOpen ?? under()) ? " open" : ""}><summary>Det du redan har (${m.have.length})</summary>${bars(m.have.slice(0, HAVE_N), "have")}${m.have.length > HAVE_N ? `<p class="kc__over">och ${m.have.length - HAVE_N} till</p>` : ""}</details>` : ""}${m.self || m.have.length ? "</div>" : ""}
+      <div class="kc__col">${missFar.length && missNear.length ? `<div><p class="kc__h4">Saknas</p>${bars(missNear.slice(0, nNear), "miss")}</div><div><p class="kc__h4">Saknas, nytt område för dig</p>${bars(missFar.slice(0, 7 - nNear), "miss")}</div>` : `<div><p class="kc__h4">${missFar.length ? "Saknas, nytt område för dig" : "Saknas"}</p>${bars(m.miss.slice(0, 7), "miss")}</div>`}</div>
       ${m.self ? "" : edusHtml(m.o)}${jobsHtml(m.o)}
       ${unsure(m.o) ? `<p class="kc__srcnote">${unsure(m.o)}</p>` : ""}</div></div>`;
     if (fresh) $("kc-card").scrollTop = 0; moreBelow();
@@ -1551,7 +1752,7 @@ main > .hero { z-index: 3; }
       $("kc-count").textContent = `${k} ${k === 1 ? "kompetens markerad" : "kompetenser markerade"}. ` + (lone && !k ? "Markera något du kan, så visas yrken som frågar efter det." : ranked.length < 4 ? "Få yrken delar just de här kompetenserna. Markera fler så visas fler." : "");
     }
     if (step !== 3) return;
-    orbit(S, ranked);
+    fitRow(); orbit(S, ranked);
     // the line over the map: what you are looking at, or what your latest change did
     const sm = !lone && DS.similar.get(me.id), listed = Boolean(sm && sm.size && sm.values().next().value.kv), thin = !lone && !ownAds(me) && (!sm || listed), few = ranked.length < 4;
     const nGoal = top8.filter(m => m.goal).length, nStep = top8.filter(m => m.step).length, n8 = top8.length - nGoal - nStep, myF = lone ? "" : groups.get(me.groupId).field, away = myF ? top8.filter(m => !m.goal && !m.step && m.g.field && m.g.field !== myF).length : 0;
@@ -1569,7 +1770,7 @@ main > .hero { z-index: 3; }
     { const st = $("kc-say").parentNode, key = [...st.children].filter(e => !e.hidden).map(e => e.textContent).join("|");
       if (shownSay !== null && key !== shownSay) { st.classList.remove("kc__swap"); void st.offsetWidth; st.classList.add("kc__swap"); } shownSay = key; }
     // the legend names only what the map shows right now
-    const selM = top8.find(m => m.o.id === S.sel), lg = { unknown: top8.some(m => outlook(m.b) === "unknown"), flow: top8.some(m => m.trans), stone: Boolean(selM && left(selM) > farLeft(selM)), far: Boolean(selM && farLeft(selM)), goal: top8.some(m => m.goal), new: top8.some(m => m.fresh), lock: top8.some(m => m.need.length) };
+    const selM = top8.find(m => m.o.id === S.sel), lg = { dots: FX.dots && top8.length > 0, unknown: top8.some(m => outlook(m.b) === "unknown"), flow: top8.some(m => m.trans), stone: Boolean(selM && left(selM) > farLeft(selM)), far: Boolean(selM && farLeft(selM)), goal: top8.some(m => m.goal), new: top8.some(m => m.fresh), lock: top8.some(m => m.need.length) };
     $("app").querySelectorAll("#kc-legend [data-k], #kc-key [data-k]").forEach(e => (e.hidden = !lg[e.dataset.k]));
     $("kc-goal-find").hidden = S.goals.length >= MAX_GOALS; $("kc-goal-on").hidden = !S.goals.length; $("kc-goal").placeholder = S.goals.length ? "Lägg till ett målyrke till" : "Sök ett yrke du vill nå";
     $("kc-goal-on").innerHTML = S.goals.map(id => `<span class="kc__goal-c${shownGoals.has(id) ? "" : " kc__chip--in"}"><button type="button" class="kc__goal-n" data-occ="${id}" aria-current="${S.sel === id}">${esc(occs.get(id).label)}</button><button type="button" class="kc__goal-x" data-goal="${id}" aria-label="Ta bort målyrket ${esc(occs.get(id).label)}"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6"/></svg></button></span>`).join(""); shownGoals = new Set(S.goals);
@@ -1582,6 +1783,29 @@ main > .hero { z-index: 3; }
 
   $("kc-chips").onclick = $("kc-more").onclick = $("kc-sugg").onclick = e => { const b = e.target.closest("[data-skill]"); if (b) toggle(b.dataset.skill); };
   $("kc-card").addEventListener("toggle", e => { if (e.target.matches && e.target.matches(".kc__have")) haveOpen = e.target.open; }, true);
+  // what moves by itself in the map (the flock, the breathing middle) can be stopped
+  $("kc-pause").onclick = () => { const b = $("kc-pause"), on = $("kc-map").classList.toggle("is-paused"); b.setAttribute("aria-pressed", on); b.title = on ? "Starta rörelsen" : "Pausa rörelsen"; b.setAttribute("aria-label", on ? "Starta rörelsen i kartan" : "Pausa rörelsen i kartan"); orbit.fly(); };
+  // Shift+L (or ?labb in the address): a panel that switches the map's motion on and off part by part, to compare
+  const labb = closed => { let p = $("kc-labb");
+    if (p) { const b = p.lastChild; b.hidden = !b.hidden; p.firstChild.setAttribute("aria-expanded", !b.hidden); return; }
+    p = document.createElement("div"); p.id = "kc-labb"; p.className = "kc-labb";
+    p.innerHTML = `<button type="button" class="kc-labb__t" aria-expanded="${!closed}" aria-label="Kartans rörelser" title="Kartans rörelser"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h5M13 5h1M2 11h1M9 11h5"/><circle cx="10" cy="5" r="2.2"/><circle cx="6" cy="11" r="2.2"/></svg></button><div class="kc-labb__b"${closed ? " hidden" : ""}><b>Kartans rörelser</b><small>I cirklarna</small>`
+      + [["dots", "Prickar: yrkets kompetenser"], ["level", "Nivå som stiger"], ["", "Tomt, som förut"]].map(([k, t]) => `<label><input type="radio" name="kc-fill" value="${k}"${(k ? FX[k] : !FX.dots && !FX.level) ? " checked" : ""}>${t}</label>`).join("")
+      + `<small>Kortet</small><label><input type="checkbox" data-kort${UNDER ? " checked" : ""}>Mer om yrket under kartan</label>`
+      + "<small>Rörelser</small>" + [["shoot", "Linjen skjuter ut från mitten"], ["aim", "Siktlinje mot yrket du pekar på"], ["pulse", "Kompetenser skjuter ut"], ["link", "Kompetens pekar ut yrken"], ["flock", "Flock i bakgrunden"], ["float", "Yrkena svävar"], ["breath", "Mitten andas"]].map(([k, t]) => `<label><input type="checkbox" data-kfx="${k}"${FX[k] ? " checked" : ""}>${t}</label>`).join("") + "<small>Skift+L öppnar och stänger</small></div>";
+    p.firstChild.onclick = () => labb();
+    p.addEventListener("change", e => { if ("kort" in e.target.dataset) { UNDER = e.target.checked; fitRow(); if (S.me) render(); return; }
+      if (e.target.name === "kc-fill") { FX.dots = e.target.value === "dots"; FX.level = e.target.value === "level"; } else FX[e.target.dataset.kfx] = e.target.checked;
+      applyFx(); orbit.link(null); if (S.me) render(); orbit.fly(); });
+    document.body.appendChild(p); };
+  addEventListener("keydown", e => { if (e.key === "L" && e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement ? document.activeElement.tagName : "")) labb(); });
+  if (new URLSearchParams(location.search).has("labb")) labb();
+  // pointing at a skill, in the row above the map or in the card, shows where it sits on the map
+  for (const box of [$("kc-chips"), $("kc-card")]) {
+    const of = e => { const t = e.target.closest && e.target.closest("[data-skill],[data-sk],[data-add]"); return t ? t.dataset.skill || t.dataset.sk || t.dataset.add : null; };
+    box.addEventListener("pointermove", e => { if (e.pointerType === "mouse") orbit.link(of(e)); });  // only a pointer that moves: one left lying over a row must not dim the map box.addEventListener("pointerleave", () => orbit.link(null));
+    box.addEventListener("focusin", e => orbit.link(of(e))); box.addEventListener("focusout", () => orbit.link(null));
+  }
   $("kc-card").onclick = e => { const j = e.target.closest("[data-jobs]"); if (j) { loadJobs(j.dataset.jobs); return; } const ed = e.target.closest("[data-edus]"); if (ed) { loadEdus(ed.dataset.edus); return; } const gl = e.target.closest("[data-goal]"); if (gl) { setGoal(gl.dataset.goal, Boolean(gl.dataset.on)); return; } const st = e.target.closest("[data-step-to]"); if (st) { const id = st.dataset.stepTo; picked = true; if (topIds().includes(id)) { S.sel = id; render(); } else { S.step = { id, to: S.sel }; S.sel = id; fresh = new Set(); freshWhy = ""; same = ""; sameId = null; render(); } toCard(); return; }
     const sl = e.target.closest("[data-sel]"); if (sl) { S.sel = sl.dataset.sel; render(); toCard(); return; } const b = e.target.closest("[data-add]"); if (b) { const ids = b.dataset.add.split(","); change(() => ids.forEach(id => S.mine.add(id)), ids.length === 1 ? short(ids[0]) : ""); refocus(); } };
   $("kc-list").onclick = e => { const b = e.target.closest("[data-occ]"); if (b) { S.sel = b.dataset.occ; picked = true; render(); toCard(); } };
@@ -1590,7 +1814,7 @@ main > .hero { z-index: 3; }
   map.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const t = e.target.closest("[data-occ],[data-skill]"); if (!t) return; e.preventDefault(); t.dataset.occ ? (S.sel = t.dataset.occ, picked = true, render()) : toggle(t.dataset.skill); });
   let hoverT;
   // hovering only highlights a job; the skills stay with the selected one, so nothing jumps under the pointer
-  const setHover = id => { S.hover = id; map.classList.toggle("is-hovering", Boolean(id) && id !== S.sel); map.querySelectorAll(".occ").forEach(g => g.classList.toggle("is-hover", g.dataset.occ === id)); };
+  const setHover = id => { S.hover = id; orbit.aim(id); map.classList.toggle("is-hovering", Boolean(id) && id !== S.sel); map.querySelectorAll(".occ").forEach(g => g.classList.toggle("is-hover", g.dataset.occ === id)); };
   map.addEventListener("mouseover", e => { const c = e.target.closest("[data-occ]"), id = c ? c.dataset.occ : null; if (id === S.hover) return; clearTimeout(hoverT); hoverT = setTimeout(() => setHover(id), id ? 60 : 160); });
   map.addEventListener("mouseleave", () => { clearTimeout(hoverT); if (S.hover) setHover(null); });
   // the three steps share one set of controls; a step only changes how they are laid out and what is shown under them
@@ -1600,6 +1824,7 @@ main > .hero { z-index: 3; }
   function toCard() { if (!wide.matches) requestAnimationFrame(() => $("kc-card").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" })); }
   function setStep(n, scroll) {
     step = n; fresh = new Set(); freshWhy = ""; same = ""; allChips = false; keep3 = new Set(); if (n === 3) orbit.reset = true;
+    if (window.KC_LABB) { if (n === 3 && !$("kc-labb")) labb(true); else if ($("kc-labb")) $("kc-labb").hidden = n !== 3; }  // the comparison copy shows the switches beside the map
     const app = $("app"), tools = app.querySelector(".kc__tools");
     app.dataset.step = n; $("kc-body").hidden = n !== 3; $("kartan").classList.toggle("is-map", n === 3);
     $("kc-steps").querySelectorAll("button").forEach(b => {
@@ -1631,7 +1856,10 @@ main > .hero { z-index: 3; }
   const wide = matchMedia("(min-width: 1024px)"), focusNav = () => { const r = $("app").getBoundingClientRect(); document.documentElement.classList.toggle("kc-focus", step === 3 && wide.matches && r.top < 80 && r.bottom > innerHeight * 0.6); };
   addEventListener("scroll", focusNav, { passive: true });
   // a resized window, or the menu's own link to the map: the map step is put back in its frame
-  addEventListener("resize", () => { if (document.documentElement.classList.contains("kc-focus")) $("app").scrollIntoView({ block: "start" }); focusNav(); });
+  addEventListener("resize", () => { fitRow(); if (document.documentElement.classList.contains("kc-focus") && $("app").getBoundingClientRect().top > -40) $("app").scrollIntoView({ block: "start" }); focusNav(); });
+  if ("ResizeObserver" in window) new ResizeObserver(fitRow).observe($("app").querySelector(".kc__tools"));  // the row of skills grows and shrinks
+  $("kc-card").addEventListener("click", e => { const el = e.target.closest("[data-down]") && $("kc-card").querySelector(".kc__more"); if (el) el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: el.getBoundingClientRect().height < innerHeight - 120 ? "end" : "start" }); });
+  fitRow();
   document.addEventListener("click", e => { const a = e.target.closest('a[href="#kartan"]'); if (a && step === 3 && wide.matches) { e.preventDefault(); $("app").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); } });
   new ResizeObserver(() => { if (step === 3 && !matchMedia("(max-width: 639px)").matches && mapFs(map) !== orbit.fs) render(); }).observe(map);
   drawFields();
