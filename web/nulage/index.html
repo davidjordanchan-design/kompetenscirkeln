@@ -126,6 +126,9 @@
 .kc-map .occ .new { fill: var(--kc-ink); stroke: #fff; stroke-width: 2; }
 .kc-map .occ .goalring { fill: none; stroke: var(--kc-ink); stroke-width: 1.5; stroke-dasharray: 2 4.5; stroke-linecap: round; }
 .kc-map .occ.is-new .new, .kc-map .occ.is-goal .goalring { opacity: 1; }
+.kc-map .occ .ping { fill: none; stroke: var(--kc-ink); stroke-width: 1.5; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; }
+.kc-map .occ.is-new .ping { animation: kc-ping .9s var(--kc-ease) .4s 1 backwards; }
+@keyframes kc-ping { from { opacity: .4; transform: scale(1); } to { opacity: 0; transform: scale(1.5); } }
 .kc-map .lock circle { fill: #fff; stroke: #d9c48c; stroke-width: 1.25; }
 .kc-map .lock rect { fill: var(--kc-ink); }
 .kc-map .lock path { fill: none; stroke: var(--kc-ink); stroke-width: 1.5; }
@@ -263,6 +266,30 @@
 .kc__card-in { animation: kc-card .45s var(--kc-ease) both; }
 @keyframes kc-card { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .kc__card-in { animation: none; } .kc__bar-i i { transition: none; } }
+/* what changed is what moves: the words that a change rewrote, a chip that was added, a list that arrived */
+@keyframes kc-swap { from { opacity: 0; transform: translateY(5px); } }
+@keyframes kc-fade { from { opacity: 0; } }
+@keyframes kc-won { from { background-color: var(--kc-miss-t); } }
+@keyframes kc-chip { from { opacity: 0; transform: scale(.94); } }
+.kc__swap { animation: kc-swap .3s var(--kc-ease) both; }
+.kc__bridge.kc__won { animation: kc-swap .3s var(--kc-ease) both, kc-won .7s ease both; }
+.kc__chip--in { animation: kc-chip .24s var(--kc-ease) backwards; }
+.kc__out-in, .kc__out-in li { animation: kc-swap .3s var(--kc-ease) backwards; }
+.kc__out-in li:nth-child(2) { animation-delay: 30ms; } .kc__out-in li:nth-child(3) { animation-delay: 60ms; } .kc__out-in li:nth-child(4) { animation-delay: 90ms; } .kc__out-in li:nth-child(n+5) { animation-delay: 120ms; }
+.kc__btn:active:not([disabled]), .kc__chip:active { transform: scale(.97); }
+.kc__plus { transition: transform .15s ease, background .2s ease, color .2s ease; } .kc__plus:active { transform: scale(.92); }
+@media (hover: hover) and (pointer: fine) { .kc__plus:hover { background: var(--kc-miss); color: #fff; } }
+/* a folded part opens at its own height where the browser can do it; elsewhere it opens at once, as before */
+@supports (interpolate-size: allow-keywords) {
+  :is(.kc__have, .kc-faq details) { interpolate-size: allow-keywords; }
+  :is(.kc__have, .kc-faq details)::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size .28s var(--kc-ease), opacity .2s ease, content-visibility .28s allow-discrete; }
+  :is(.kc__have, .kc-faq details)[open]::details-content { block-size: auto; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kc__swap, .kc__bridge.kc__won, .kc__chip--in, .kc__out-in { animation: kc-fade .2s ease both; } .kc__out-in li { animation: none; }
+  .kc__btn:active:not([disabled]), .kc__chip:active, .kc__plus:active { transform: none; }
+  :is(.kc__have, .kc-faq details)::details-content { transition: none; }
+}
 .kc__bridge.ok { color: var(--kc-have); }
 .kc__btn { transition: transform .15s ease, background .2s ease; justify-self: start; height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--u-ink); color: #fff; font: 500 14px var(--font-text); cursor: pointer; }
 .kc__body.kc__reveal { animation: kc-card .5s var(--kc-ease) backwards; }
@@ -1012,7 +1039,7 @@ main > .hero { z-index: 3; }
       const arc = mk("circle", { class: "arc", r: 31, transform: "rotate(-90)" }, core), pct = mk("text", { class: "pct", y: 5.5, "text-anchor": "middle" }, core);
       const lock = mk("g", { class: "lock", transform: "translate(25 -25)" }, core);
       mk("circle", { r: 9.5 }, lock); mk("rect", { x: -4, y: -1, width: 8, height: 6, rx: 1.2 }, lock); mk("path", { d: "M-2.4 -1v-1.6a2.4 2.4 0 0 1 4.8 0v1.6" }, lock);
-      mk("circle", { class: "goalring", r: 38 }, core); mk("circle", { class: "new", cx: -24, cy: -24, r: 6 }, core);
+      mk("circle", { class: "goalring", r: 38 }, core); mk("circle", { class: "ping", r: 31 }, core); mk("circle", { class: "new", cx: -24, cy: -24, r: 6 }, core);
       const lab = mk("g", { class: "lab" }, g), sp = mk("g", { class: "sp", opacity: 0 }, gLines);
       mk("line", { class: "flow" }, sp); mk("line", { class: "flow-dots" }, sp); mk("line", { class: "spoke" }, sp);
       const nd = { g, core, arc, pct, lab, sp, name: mk("text", { class: "name" }, lab), sub: mk("text", { class: "sub" }, lab), lb: { cur: { o: 1 } }, p: -1 };
@@ -1246,6 +1273,8 @@ main > .hero { z-index: 3; }
   // also: other occupations you have had, whose commonest skills came along. goals: up to three jobs you have set as goals
   const S = { me: null, mine: new Set(), lan: "00", sel: null, hover: null, also: [], goals: [], step: null }, MAX_GOALS = 3;  // step: { id, to }, a step toward the goal "to" that you clicked in its card
   let ranked = [], shownScore = null, shownSel = null, step = 1, browse = null;
+  // what the card, the line over the map and the goal chips said last, so that only what a change rewrote moves
+  let shownHead = "", shownBox = "", shownSay = null, shownGoals = new Set(); const seenOut = new Set();
   // fresh: the jobs that came onto the map with your latest change, and what the change was. prev: the occupation you
   // had chosen before this one, so that what you ticked there can be brought along
   let fresh = new Set(), freshWhy = "", same = "", sameId = null, prev = null; const alsoGave = new Map();
@@ -1469,6 +1498,12 @@ main > .hero { z-index: 3; }
       ${m.self ? "" : edusHtml(m.o)}${jobsHtml(m.o)}
       ${unsure(m.o) ? `<p class="kc__srcnote">${unsure(m.o)}</p>` : ""}</div>`;
     if (fresh) $("kc-card").scrollTop = 0; moreBelow();
+    { const sc = $("kc-card").querySelector(".kc__score"), box = $("kc-card").querySelector(".kc__bridge"), head = sc ? sc.textContent : "", boxKey = box ? box.className + "|" + box.textContent : "";
+      if (!fresh && sc && head !== shownHead) sc.classList.add("kc__swap");
+      if (!fresh && box && boxKey !== shownBox) box.classList.add(box.classList.contains("ok") && shownBox && !shownBox.startsWith("kc__bridge ok") ? "kc__won" : "kc__swap");
+      shownHead = head; shownBox = boxKey;
+      $("kc-card").querySelectorAll("[data-out]").forEach(el => { const kind = el.dataset.out, st = kind === "jobs" ? jobs.get(jobKey(m.o.id)) : edus.get(m.o.id), key = [m.o.id, S.lan, kind, st && st.state].join("|");
+        if (!seenOut.has(key)) { seenOut.add(key); if (!fresh) el.classList.add("kc__out-in"); } }); }
     $("kc-card").querySelectorAll(".kc__bar-i i").forEach(i => { const key = i.closest("li").querySelector(".n").textContent + i.closest("ul").className; if (!fresh && prevWidths.has(key)) i.style.width = prevWidths.get(key); requestAnimationFrame(() => requestAnimationFrame(() => (i.style.width = i.dataset.w + "%"))); });
     if (EXACT) countTo($("kc-score"), fresh ? null : shownScore, pct(m.score));
     shownScore = pct(m.score); shownSel = m.o.id;
@@ -1486,6 +1521,9 @@ main > .hero { z-index: 3; }
     const drawChips = (chips, ids) => { const have = new Map([...chips.children].map(b => [b.dataset.skill, b]));
       if (ids.length !== have.size || ids.some(id => !have.has(id))) {
         chips.innerHTML = ids.map(id => { const p = prof.find(x => x.skillId === id); return `<button type="button" class="kc__chip" data-skill="${id}" aria-pressed="${S.mine.has(id)}"><i aria-hidden="true"></i>${esc(short(id))}${EXACT && p && !p.kv ? ` <small>${pct(p.share)} %</small>` : ""}</button>`; }).join("");
+        // a few chips added to a row that was there already come in one after the other; a whole new row does not
+        const add = have.size ? [...chips.children].filter(b => !have.has(b.dataset.skill)) : [];
+        if (add.length <= 8 && add.length < chips.children.length) add.forEach((b, i) => { b.classList.add("kc__chip--in"); b.style.animationDelay = i * 30 + "ms"; });
       } else ids.forEach(id => have.get(id).setAttribute("aria-pressed", S.mine.has(id))); };
     const ids3 = step === 3 && !allChips ? ids.filter(id => S.mine.has(id) || keep3.has(id)) : ids, hid = ids.length - ids3.length;
     drawChips($("kc-chips"), ids3); drawChips($("kc-more"), extra);
@@ -1523,11 +1561,13 @@ main > .hero { z-index: 3; }
     $("kc-thin").textContent = thin ? "Ditt yrke har få egna annonser, så grannarna är osäkrare. Markera det du själv kan, så blir kartan mer din egen." : "";
     $("kc-new").innerHTML = news.length ? `<i class="kc__newmark" aria-hidden="true"></i>Nytt på kartan${freshWhy ? ` med ${esc(freshWhy)}` : ""}: ${esc(many(news))}.`
       : same ? `Samma yrken ligger närmast även med ${esc(same)}. <span class="dim">Ofta behövs ett par till från samma område.</span>` + (lead.length ? ` ${esc(same)} är vanligast i ${many(lead.map(o => S.goals.length < MAX_GOALS ? `<button type="button" class="kc__textbtn" data-lead="${o.id}">${esc(o.label)}</button>` : esc(o.label)))}${S.goals.length < MAX_GOALS ? ": välj ett för att sätta det som målyrke." : "."}` : "") : "";
+    { const st = $("kc-say").parentNode, key = [...st.children].filter(e => !e.hidden).map(e => e.textContent).join("|");
+      if (shownSay !== null && key !== shownSay) { st.classList.remove("kc__swap"); void st.offsetWidth; st.classList.add("kc__swap"); } shownSay = key; }
     // the legend names only what the map shows right now
     const selM = top8.find(m => m.o.id === S.sel), lg = { unknown: top8.some(m => outlook(m.b) === "unknown"), flow: top8.some(m => m.trans), stone: Boolean(selM && left(selM) > farLeft(selM)), far: Boolean(selM && farLeft(selM)), goal: top8.some(m => m.goal), new: top8.some(m => m.fresh), lock: top8.some(m => m.need.length) };
     $("app").querySelectorAll("#kc-legend [data-k], #kc-key [data-k]").forEach(e => (e.hidden = !lg[e.dataset.k]));
     $("kc-goal-find").hidden = S.goals.length >= MAX_GOALS; $("kc-goal-on").hidden = !S.goals.length; $("kc-goal").placeholder = S.goals.length ? "Lägg till ett målyrke till" : "Sök ett yrke du vill nå";
-    $("kc-goal-on").innerHTML = S.goals.map(id => `<span class="kc__goal-c"><button type="button" class="kc__goal-n" data-occ="${id}" aria-current="${S.sel === id}">${esc(occs.get(id).label)}</button><button type="button" class="kc__goal-x" data-goal="${id}" aria-label="Ta bort målyrket ${esc(occs.get(id).label)}"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6"/></svg></button></span>`).join("");
+    $("kc-goal-on").innerHTML = S.goals.map(id => `<span class="kc__goal-c${shownGoals.has(id) ? "" : " kc__chip--in"}"><button type="button" class="kc__goal-n" data-occ="${id}" aria-current="${S.sel === id}">${esc(occs.get(id).label)}</button><button type="button" class="kc__goal-x" data-goal="${id}" aria-label="Ta bort målyrket ${esc(occs.get(id).label)}"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6"/></svg></button></span>`).join(""); shownGoals = new Set(S.goals);
     drawCard();
     $("kc-list").innerHTML = `<li><button type="button" data-occ="${ME}" aria-current="${S.sel === ME}"><i class="kc__sw o-${outlook(own.b)}" aria-hidden="true"></i><span class="n">${lone ? "Du: inget yrke valt" : `Ditt yrke: ${esc(me.label)}`}</span><span class="m">${lone ? "" : amount(own)}</span></button></li>` + top8.map(x => `<li><button type="button" data-occ="${x.o.id}" aria-current="${x.o.id === S.sel}"><i class="kc__sw o-${outlook(x.b)}" aria-hidden="true"></i><span class="n">${esc(x.o.label)}</span><span class="m">${x.goal ? `<em class="kc__tag">målyrke</em>` : x.step ? `<em class="kc__tag">steg</em>` : x.fresh ? `<em class="kc__tag">nytt</em>` : ""}${x.trans ? `<i class="kc__flow" title="Vanligt byte från ditt yrke"></i>` : ""}${amount(x)}</span></button></li>`).join("");
   }
