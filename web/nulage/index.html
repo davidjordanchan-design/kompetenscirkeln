@@ -585,6 +585,8 @@ main > .hero { z-index: 3; }
   .kc-under .kc__mapcol { grid-column: 1; grid-row: 1; }
   .kc-under .kc__main { grid-column: 2; grid-row: 1; contain: size; display: flex; flex-direction: column; margin: 0; padding: 24px; border-left: 1px solid var(--u-line); border-bottom: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--u-fill-3) transparent; }
   .kc-under .kc__main > * { flex: none; }
+  /* the first step when the card is too full: a little less air between its parts, before any row of the list goes */
+  .kc-under .kc__main.is-snug { gap: 16px; }
   .kc-under .kc__main.is-tight { gap: 12px; padding: 18px 24px; }
   /* the last step, for a long name and a requirement in a narrow, low card: smaller name, the group on one line (the whole of it
      is in the tooltip), less air inside the boxes. Nothing is taken away */
@@ -630,6 +632,8 @@ main > .hero { z-index: 3; }
   .app[data-step="3"] #kc-chips .kc__chip:nth-child(n+11):not([aria-pressed="true"]) { display: none; }
   .kc__mapcol > svg.kc-map { min-height: 340px; }
   .kc__card-b, .kc__main, .kc__more { gap: 16px; }
+  /* the air here is 16 px already: the first step takes a little more, which is what three rows of the list lacked at 1366 × 768 */
+  .kc-under .kc__main.is-snug { gap: 12px; }
 }
 
 /* narrow laptop windows (1024–1199 px): the row of skills gets the full width under the two search fields. In a third
@@ -1911,8 +1915,9 @@ html.kc-glass:has(#kc-map.is-paused) .app.ui::before { animation-play-state: pau
     const over = () => main.scrollHeight > main.clientHeight, rows = pv ? [...pv.querySelectorAll("li")] : [], rest = pv && pv.querySelector(".kc__rest"), all = shownMiss;
     const say = n => { if (rest) { rest.hidden = n >= all; rest.textContent = `och ${all - n} till`; } };
     const box = main.parentNode, anim = box.classList.contains("kc__card-in"); box.classList.remove("kc__card-in");  // the entrance moves things 6 px: measure without it
-    let n = rows.length; say(n); while (pv && n > 3 && over()) { rows[--n].remove(); say(n); }
-    if (pv && over()) pv.remove(); else if (pv && n >= all) box.classList.add("all-pv");
+    let n = rows.length; say(n); if (pv && over()) main.classList.add("is-snug");
+    while (pv && n > 3 && over()) { rows[--n].remove(); say(n); }
+    if (pv && over()) { pv.remove(); main.classList.remove("is-snug"); } else if (pv && n >= all) box.classList.add("all-pv");
     if (fk && over()) { fk.remove(); $("kc-card").querySelectorAll(".kc__facts > .alt").forEach(e => e.classList.remove("alt")); }
     // a long name, a requirement and a low screen at once: the way down goes (the page scrolls there anyway), then the air between the parts
     if (over()) main.querySelector(".kc__down")?.remove(); if (over()) main.classList.add("is-tight");
