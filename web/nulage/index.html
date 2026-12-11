@@ -44,6 +44,9 @@
 #data .frame--split { aspect-ratio: 5 / 4; height: auto; }
 @media (max-width: 1023px) { #data .frame--split { aspect-ratio: 16 / 10; } .kc-hide-sm { display: none; } }
 @media (max-width: 639px) { #data .rows p { display: none; } .nav__logo { font-size: 15px; } }
+/* phones narrower than 380 px: the logo, the button and the menu button did not fit, and the menu button ended at or past the screen edge */
+@media (max-width: 379px) { .nav .nav__bar { gap: 6px; } .nav .nav__logo { font-size: 14px; gap: 5px; } .nav:not(.is-open) .nav__actions .btn { padding-inline: 9px; } }
+@media (max-width: 359px) { .nav:not(.is-open) .nav__actions .btn { font-size: 0; gap: 0; padding-inline: 12px; } .nav:not(.is-open) .nav__actions .btn::before { content: "Prova"; content: "Prova" / ""; font-size: 13px; margin-right: 7px; } }
 .hero--centred .hero__lead { color: var(--ink); }
 
 /* the product's colours inside its own window: have, missing, and the Yrkesbarometer's three levels */
@@ -134,7 +137,16 @@
 .kc-map .kd.on { fill-opacity: .8; animation: kc-kd .5s cubic-bezier(.3, 1.6, .5, 1) backwards; }
 .kc-map .kd.on.now { animation: none; }
 @keyframes kc-kd { from { fill-opacity: .13; transform: scale(.2); } }
-.kc-map:not(.fx-dots) .kds, .kc-map:not(.is-plain) .kds { display: none; }
+.kc-map:not(.fx-kd) .kds, .kc-map:not(.is-plain) .kds { display: none; }
+/* the same skills as strokes on a dial (ticks), as an even grid of dots (hex), or as the parts of the ring itself (segs) */
+.kc-map .kd.tick, .kc-map .kd.seg { fill: none; stroke: var(--kc-ink); stroke-opacity: .15; stroke-linecap: round; transition: stroke-opacity .3s ease, stroke .25s ease, stroke-width .25s var(--kc-ease); }
+.kc-map .kd.tick { stroke-width: 2.3; } .kc-map .kd.seg { stroke-width: 4.5; stroke-linecap: butt; stroke-opacity: .11; }
+.kc-map .kd.tick.on { stroke-opacity: .85; animation-name: kc-kt; } .kc-map .kd.seg.on { stroke-opacity: 1; animation-name: kc-kt; }
+@keyframes kc-kt { from { stroke-opacity: .12; } }
+.kc-map.is-skill .kd.tick, .kc-map.is-skill .kd.seg { stroke-opacity: .1; }
+.kc-map.is-skill .kd.tick.hl { stroke: var(--kc-have); stroke-opacity: 1; stroke-width: 3.6; transform: none; }
+.kc-map.is-skill .kd.seg.hl { stroke: var(--kc-have); stroke-opacity: 1; stroke-width: 7.5; transform: none; }
+.kc-map.fx-segs.is-plain .occ :is(.track, .arc) { display: none; }
 /* the other way to fill a job: a level that rises with how much of the job you have */
 .kc-map .lvl { pointer-events: none; } .kc-map:not(.fx-level) .lvl, .kc-map:not(.is-plain) .lvl { display: none; }
 .kc-map .lvl path { fill: var(--kc-unk-s); fill-opacity: .8; }
@@ -166,6 +178,7 @@
 .kc-map.fx-breath:not(.is-paused):not(.static) .me .breath { animation: kc-breath 4.2s var(--kc-ease) infinite; }
 @keyframes kc-breath { 0% { opacity: .26; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.75); } }
 .kc-map .sky { transition: opacity .6s ease; } .kc-map .sky path { fill: #2f7a4a; pointer-events: none; }
+.kc-map .sky g { will-change: transform; }
 .kc-map:not(.fx-flock) .sky { opacity: 0; }
 @media (max-width: 639px) { .kc-map .sky { display: none; } .kc-map .me .breath { animation: none !important; } }
 .kc__pause { margin-left: auto; flex: none; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 1px solid var(--u-line-2); border-radius: 50%; background: #fff; color: var(--u-muted); cursor: pointer; }
@@ -173,6 +186,7 @@
 .kc__pause .p { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; } .kc__pause .s { fill: currentColor; display: none; }
 .kc__pause[aria-pressed="true"] .p { display: none; } .kc__pause[aria-pressed="true"] .s { display: block; }
 .kc__kdmark { width: 7px; height: 7px; border-radius: 50%; background: var(--kc-ink); opacity: .8; }
+.kc__kdmark.is-tick { width: 2.5px; height: 10px; border-radius: 2px; } .kc__kdmark.is-seg { width: 11px; height: 4px; border-radius: 1px; }
 /* the panel that switches the map's motion on and off part by part (Shift+L): for comparing, not for visitors */
 .kc-labb { position: fixed; left: 16px; bottom: 16px; z-index: 90; display: grid; gap: 8px; justify-items: start; font: 400 13px/1.3 var(--font-text); color: #1b1d1c; }
 .kc-labb[hidden], .kc-labb__b[hidden] { display: none; }
@@ -463,6 +477,19 @@ main > .hero { z-index: 3; }
 }
 /* iPhone zooms the page in when a field with text under 16 px gets focus, and does not zoom back out */
 @media (max-width: 639px) { .app .kc__tools input, .app .kc__tools select, .app .kc__bar select { font-size: 16px; } }
+/* a phone on its side is wider than 639 px, but an iPhone still zooms the page when a field with text under 16 px gets focus */
+@media (pointer: coarse) and (max-width: 1023px) { .app .kc__tools input, .app .kc__tools select, .app .kc__bar select { font-size: 16px; } }
+/* 640–799 px (a phone on its side, a narrow window): the steps, the label and the county did not fit on one row and pushed the tool wider than its frame */
+@media (min-width: 640px) and (max-width: 799px) {
+  .app.ui { grid-template-columns: minmax(0, 1fr); }
+  .app[data-step="3"] .kc__bar .sp { display: none; } .app[data-step="3"] .kc__bar label { white-space: nowrap; margin-left: auto; }
+  .app[data-step="3"] .kc__bar select { flex: 1 1 0; min-width: 0; max-width: 220px; }
+}
+@media (min-width: 640px) and (max-width: 719px) {
+  .app[data-step="3"] .kc__bar { height: auto; flex-wrap: wrap; gap: 6px 10px; padding-block: 8px; } .app[data-step="3"] .kc__steps { flex: 0 0 100%; } .app[data-step="3"] .kc__bar label { margin-left: 0; }
+}
+/* touch: the small round buttons keep their size, but take a finger within 8 px of them */
+@media (pointer: coarse) { .kc__plus, .kc__goal-x { position: relative; } .kc__plus::before, .kc__goal-x::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; } }
 /* narrow phones (360 px is a common Android width): the three steps did not fit and widened the whole tool */
 @media (max-width: 379px) { .kc__bar { padding: 0 8px; } .kc__steps { margin-left: 0; } .kc__steps button { padding: 0 6px 0 3px; gap: 4px; } .kc__steps li + li::before { width: 6px; margin: 0 1px; } }
 @media (max-width: 339px) { .kc__steps button:not([aria-current="step"]) { font-size: 0; gap: 0; padding: 0 3px; } .kc__head { flex-direction: column; } .kc__score--w { text-align: left; max-width: none; } }
@@ -559,6 +586,15 @@ main > .hero { z-index: 3; }
   .kc-under .kc__main { grid-column: 2; grid-row: 1; contain: size; display: flex; flex-direction: column; margin: 0; padding: 24px; border-left: 1px solid var(--u-line); border-bottom: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--u-fill-3) transparent; }
   .kc-under .kc__main > * { flex: none; }
   .kc-under .kc__main.is-tight { gap: 12px; padding: 18px 24px; }
+  /* the last step, for a long name and a requirement in a narrow, low card: smaller name, the group on one line (the whole of it
+     is in the tooltip), less air inside the boxes. Nothing is taken away */
+  .kc-under .kc__main.is-tighter { gap: 10px; padding: 14px 20px; }
+  .kc-under .kc__main.is-tighter .kc__title { font-size: 17px; }
+  .kc-under .kc__main.is-tighter .kc__head > div:first-child > p:not(.kc__title) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .kc-under .kc__main.is-tighter .kc__head > div:first-child { min-width: 0; max-width: 100%; align-self: stretch; }
+  .kc-under .kc__main.is-tighter .kc__score { font-size: 20px; }
+  .kc-under .kc__main.is-tighter :is(.kc__req, .kc__bridge) { padding: 10px 14px; gap: 6px; }
+  .kc-under .kc__main.is-tighter .kc__acts { margin-top: -4px; }
   .kc-under .kc__card-b > .kc__more { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 48px; align-items: start; padding: 28px 24px 32px; border-top: 1px solid var(--u-line); scroll-margin: calc(var(--nav, 72px) + 12px) 0 16px; }
   .kc-under .kc__card-b > .kc__more > .kc__more-h, .kc-under .kc__card-b > .kc__more > .kc__srcnote { grid-column: 1 / -1; }
   .kc-under .kc__col { display: grid; gap: 22px; align-content: start; min-width: 0; }
@@ -595,6 +631,116 @@ main > .hero { z-index: 3; }
   .kc__mapcol > svg.kc-map { min-height: 340px; }
   .kc__card-b, .kc__main, .kc__more { gap: 16px; }
 }
+
+/* narrow laptop windows (1024–1199 px): the row of skills gets the full width under the two search fields. In a third
+   column it was 300 px wide, one skill per line, and took a third of the screen from the map and the card */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .app[data-step="3"] .kc__tools { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .app[data-step="3"] .kc__field--skills { grid-column: 1 / -1; }
+}
+/* ============ the larger map (class kc-stor on <html>; off with ?karta=liten or the switch in the panel) ============
+   The picture has empty margins above and below the circle. The line of text over the map and the legend under it are laid
+   over those margins, so the circle itself is drawn larger in the same room. Nothing is moved or removed. */
+@media (min-width: 1024px) {
+  .kc-stor .kc-under .kc__mapcol > svg.kc-map { margin-top: calc(-1 * var(--kc-ot, 0px)); margin-bottom: calc(-1 * var(--kc-ob, 0px)); }
+  /* the least height counts the part under the text too, so the row is as high as without the larger map and the map is larger in it */
+  .kc-stor .kc-under .kc__mapcol > svg.kc-map { min-height: calc(var(--kc-least, 430px) + var(--kc-ot, 0px) + var(--kc-ob, 0px)); }
+  .kc-stor .kc-under .kc__status { position: relative; z-index: 2; pointer-events: none; } .kc-stor .kc-under .kc__status :is([data-lead], button, a) { pointer-events: auto; }
+  .kc-stor .kc-under .kc__legend { position: relative; z-index: 2; pointer-events: none; } .kc-stor .kc-under .kc__legend .kc__pause { pointer-events: auto; }
+}
+@media (min-width: 1024px) and (max-height: 800px) { .kc-stor .kc-under .kc__mapcol { --kc-least: 340px; } }
+/* ============ the glass version (class kc-glass on <html>: ?glas in the address, or the switch in the panel) ============
+   The tool becomes a stage with a soft field of colour, and its surfaces become glass over it: clear enough to see the
+   colour and the flock through, blurred enough to read on. The side card and the card under the map float on the stage.
+   Nothing else changes: same markup, same parts, same text. */
+.kc-glass .app.ui { --g-fill: linear-gradient(155deg, rgba(255, 255, 255, .66), rgba(255, 255, 255, .4)); --g-edge: rgba(255, 255, 255, .82);
+  --g-rim: inset 0 1px 0 rgba(255, 255, 255, .95), inset 1px 0 0 rgba(255, 255, 255, .45), inset 0 -1px 0 rgba(255, 255, 255, .35), inset -1px 0 0 rgba(255, 255, 255, .25);
+  --g-drop: 0 1px 2px rgba(22, 40, 30, .06), 0 12px 36px rgba(22, 40, 30, .1); --g-blur: blur(22px) saturate(175%);
+  position: relative; isolation: isolate; background: #eef2ee; border-color: rgba(255, 255, 255, .9); border-radius: 28px; box-shadow: 0 1px 2px rgba(22, 40, 30, .06), 0 24px 70px rgba(22, 40, 30, .12); }
+.kc-glass .app.ui::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(38% 46% at 14% 8%, rgba(176, 222, 190, .95), transparent 70%), radial-gradient(34% 40% at 88% 4%, rgba(190, 226, 232, .9), transparent 70%),
+    radial-gradient(40% 44% at 96% 62%, rgba(248, 226, 190, .9), transparent 72%), radial-gradient(42% 46% at 58% 104%, rgba(246, 214, 204, .85), transparent 70%),
+    radial-gradient(36% 40% at 4% 86%, rgba(204, 232, 214, .9), transparent 70%), #f1f4f0;
+  background-size: 130% 130%; animation: kc-amb 46s ease-in-out infinite alternate; }
+@keyframes kc-amb { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+html.kc-glass:has(#kc-map.is-paused) .app.ui::before { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .kc-glass .app.ui::before { animation: none; } }
+/* the two rows on top: one pane of glass */
+.kc-glass .kc__bar { border-radius: 27px 27px 0 0; background: rgba(255, 255, 255, .46); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); border-bottom-color: rgba(255, 255, 255, .7); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9); }
+.kc-glass .kc__tools { background: rgba(255, 255, 255, .34); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); border-bottom-color: rgba(255, 255, 255, .7); }
+.kc-glass .app[data-step="1"] .kc__tools, .kc-glass .app[data-step="2"] .kc__tools { border-radius: 0 0 27px 27px; }
+.kc-glass .kc__steps button[aria-current="step"] { background: rgba(255, 255, 255, .7); box-shadow: var(--g-rim), 0 1px 3px rgba(22, 40, 30, .08); }
+.kc-glass .kc__steps button:not(:disabled):hover { background: rgba(255, 255, 255, .55); }
+/* fields, chips and buttons: small pieces of the same glass, rounded all the way */
+.kc-glass .kc__bar select, .kc-glass .kc__tools select, .kc-glass .kc__tools input { border-color: var(--g-edge); border-radius: 12px; background-color: rgba(255, 255, 255, .62); box-shadow: var(--g-rim), 0 1px 2px rgba(22, 40, 30, .05); }
+.kc-glass .kc__tools input:focus { background-color: rgba(255, 255, 255, .9); }
+.kc-glass .kc__chip { border-color: var(--g-edge); background: rgba(255, 255, 255, .56); box-shadow: var(--g-rim), 0 1px 2px rgba(22, 40, 30, .06); }
+.kc-glass .kc__chip[aria-pressed="true"] { background: linear-gradient(160deg, rgba(214, 238, 220, .92), rgba(196, 228, 205, .72)); border-color: rgba(47, 122, 74, .55); }
+.kc-glass .kc__btn { border-radius: 999px; background: linear-gradient(180deg, rgba(46, 50, 48, .96), rgba(22, 24, 23, .96)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 6px 16px rgba(22, 40, 30, .18); }
+.kc-glass .kc__btn--ghost { background: rgba(255, 255, 255, .58); border-color: var(--g-edge); color: var(--u-ink); box-shadow: var(--g-rim), 0 1px 2px rgba(22, 40, 30, .06); }
+.kc-glass .kc__btn--ghost:hover { background: rgba(255, 255, 255, .85); }
+.kc-glass .kc__plus, .kc-glass .kc__pause { background: rgba(255, 255, 255, .7); box-shadow: var(--g-rim), 0 1px 2px rgba(22, 40, 30, .08); }
+.kc-glass .kc__pause { border-color: var(--g-edge); }
+.kc-glass .kc-find__list { border-color: var(--g-edge); border-radius: 18px; background: rgba(255, 255, 255, .78); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); box-shadow: var(--g-rim), 0 18px 48px rgba(22, 40, 30, .16); }
+.kc-glass .app[data-step="1"] #kc-occ-list { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+/* the map: nothing behind it but the stage; the flock may leave the picture and pass behind the glass */
+.kc-glass .kc__body { border-radius: 0 0 27px 27px; }
+.kc-glass .kc__status { text-shadow: 0 1px 0 rgba(255, 255, 255, .6); }
+.kc-glass .kc__legend { align-self: start; margin: 0 14px 14px; padding: 9px 14px; border: 1px solid var(--g-edge); border-radius: 18px; background: rgba(255, 255, 255, .42); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); box-shadow: var(--g-rim), 0 1px 2px rgba(22, 40, 30, .05); color: var(--u-text-2); }
+.kc-glass .app[data-step="3"] .kc__legend { padding: 9px 14px; }
+/* the jobs: drops of glass, lit from the upper left */
+.kc-map .gloss { display: none; pointer-events: none; }
+.kc-glass .kc-map .gloss { display: block; }
+.kc-glass .kc-map .occ .dot, .kc-glass .kc-map .me .me-out { filter: drop-shadow(0 3px 4px rgba(22, 40, 30, .16)); }
+.kc-glass .kc-map .sky path { fill: #24704a; }
+.kc-glass .kc-map .occ.o-high .dot { fill: #cfe9d5; } .kc-glass .kc-map .occ.o-mid .dot { fill: #f5e6bd; } .kc-glass .kc-map .occ.o-low .dot { fill: #f5d5cb; } .kc-glass .kc-map .occ.o-unknown .dot { fill: #e6e7e4; }
+/* the cards: floating panes */
+.kc-glass .kc__side { border-left: 0; }
+.kc-glass .kc__main, .kc-glass .kc__card-b > .kc__more { position: relative; border: 1px solid var(--g-edge); border-radius: 22px; background: var(--g-fill); -webkit-backdrop-filter: blur(26px) saturate(185%); backdrop-filter: blur(26px) saturate(185%); box-shadow: var(--g-rim), var(--g-drop); }
+.kc-glass .kc__card { background: none; }
+.kc-glass .kc__bridge { background: linear-gradient(160deg, rgba(252, 236, 226, .82), rgba(250, 226, 212, .58)); border: 1px solid rgba(255, 255, 255, .8); border-radius: 18px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9); }
+.kc-glass .kc__bridge.ok { background: linear-gradient(160deg, rgba(222, 242, 228, .85), rgba(206, 234, 214, .6)); }
+.kc-glass .kc__req { background: linear-gradient(160deg, rgba(254, 248, 230, .85), rgba(252, 240, 206, .6)); border-color: rgba(255, 255, 255, .8); border-radius: 18px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9); }
+.kc-glass .kc__bar-i { background: rgba(27, 29, 28, .09); }
+@media (min-width: 1024px) {
+  /* the pane keeps the width the card has in the plain version: it reaches 16 px in over the map's own column, which is empty there */
+  .kc-glass.kc-glass .kc-under .kc__main { margin: 14px 14px 14px -16px; border: 1px solid var(--g-edge); }
+  .kc-glass .kc-under .kc__status { padding-right: 28px; } .kc-glass .kc-under .kc__legend { margin-right: 30px; }
+  .kc-glass.kc-glass .kc-under .kc__card-b > .kc__more { margin: 0 14px 14px; border: 1px solid var(--g-edge); }
+  .kc-glass .app:not(.kc-under) .kc__side { margin: 14px 14px 14px 0; }
+  .kc-glass .app:not(.kc-under) .kc__card { border: 1px solid var(--g-edge); border-radius: 22px; background: var(--g-fill); -webkit-backdrop-filter: blur(26px) saturate(185%); backdrop-filter: blur(26px) saturate(185%); box-shadow: var(--g-rim), var(--g-drop); }
+  .kc-glass .app:not(.kc-under) .kc__main, .kc-glass .app:not(.kc-under) .kc__card-b > .kc__more { border: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  .kc-glass .app:not(.kc-under) .kc__main { border-bottom: 1px solid rgba(255, 255, 255, .7); }
+}
+@media (max-width: 1023px) {
+  .kc-glass .kc__side { border-top: 0; } .kc-glass .kc__card { padding: 12px; gap: 12px; }
+  .kc-glass .kc__main { margin: 0; padding: 18px; } .kc-glass .kc__card-b > .kc__more { padding: 18px; }
+  .kc-glass .kc__card-b { gap: 12px; }
+}
+@media (min-width: 1024px) and (max-height: 800px) {  /* low screens: thinner margins, so the card holds as much as in the plain version */
+  .kc-glass.kc-glass .kc-under .kc__main { margin: 8px 10px 10px -16px; }
+  .kc-glass.kc-glass .kc-under .kc__main.is-tight { padding: 13px 22px; }
+  .kc-glass .kc-under .kc__legend, .kc-glass .app[data-step="3"] .kc-under .kc__legend { margin: 0 26px 10px 10px; padding: 6px 12px; }
+}
+/* a light that follows the pointer over the panes, as on a wet surface (--mx, --my are set on the tool while the pointer moves) */
+.kc-glass .kc__main::after, .kc-glass .kc__card-b > .kc__more::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: var(--lit, 0); transition: opacity .5s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, .5), transparent 62%); mix-blend-mode: soft-light; }
+@media (prefers-reduced-motion: reduce) { .kc-glass .kc__main::after, .kc-glass .kc__card-b > .kc__more::after { display: none; } }
+/* where the browser cannot blur what is behind, the glass is made denser so the text stays easy to read */
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  .kc-glass .kc__bar, .kc-glass .kc__tools, .kc-glass .kc__legend { background: rgba(255, 255, 255, .86); }
+  .kc-glass .app.ui { --g-fill: rgba(255, 255, 255, .9); }
+}
+/* the panels of the first two steps */
+.kc-glass .kc__next, .kc-glass .kc__browse { border: 1px solid var(--g-edge); border-radius: 22px; background: var(--g-fill); -webkit-backdrop-filter: blur(26px) saturate(185%); backdrop-filter: blur(26px) saturate(185%); box-shadow: var(--g-rim), var(--g-drop); }
+.kc-glass .kc__near li { border-bottom-color: rgba(27, 29, 28, .08); }
+.kc-glass .app .btn--primary { border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 8px 20px rgba(31, 107, 58, .25); }
+/* the bend of light at the edge of a pane (class kc-lens, where the browser can do it: Chromium). The picture behind is
+   pushed inwards along the rim, as through the rounded edge of thick glass; the blur is lighter so that the bend shows.
+   The filters are made by lens() for the size each pane has */
+.kc-glass.kc-lens .kc-under .kc__main { -webkit-backdrop-filter: url(#kc-lens-main) blur(6px) saturate(190%); backdrop-filter: url(#kc-lens-main) blur(6px) saturate(190%); background: linear-gradient(155deg, rgba(255, 255, 255, .74), rgba(255, 255, 255, .54)); }
+.kc-glass.kc-lens .kc__legend { -webkit-backdrop-filter: url(#kc-lens-legend) blur(6px) saturate(180%); backdrop-filter: url(#kc-lens-legend) blur(6px) saturate(180%); background: rgba(255, 255, 255, .5); }
+.kc-glass.kc-lens .kc-under .kc__card-b > .kc__more { -webkit-backdrop-filter: url(#kc-lens-more) blur(6px) saturate(190%); backdrop-filter: url(#kc-lens-more) blur(6px) saturate(190%); background: linear-gradient(155deg, rgba(255, 255, 255, .74), rgba(255, 255, 255, .54)); }
 </style>
 </head>
 <body>
@@ -905,9 +1051,12 @@ main > .hero { z-index: 3; }
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // the map's motion comes in parts that can be switched off one by one, to compare: ?fx=dots,shoot,aim,pulse,link,flock,float,breath
   // (level in place of dots) keeps only the ones named (?fx=0 none), and Shift+L opens a small panel with a switch for each
-  const FX = { dots: true, level: false, shoot: true, aim: true, pulse: true, link: true, flock: true, float: true, breath: true };
-  { const q = new URLSearchParams(location.search).get("fx"); if (q !== null) for (const k in FX) FX[k] = q.split(",").includes(k); }
-  const applyFx = () => { document.querySelectorAll("svg.kc-map").forEach(v => { for (const k of ["dots", "level", "flock", "float", "breath"]) v.classList.toggle("fx-" + k, FX[k] && (v.id === "kc-map" || k === "dots" || k === "level")); });
+  const FILLS = ["segs", "ticks", "hex", "dots", "level"];  // ways to show a job's skills in its circle: one at a time (?fyll=segs, ?fyll=tom for none)
+  const FX = { segs: true, ticks: false, hex: false, dots: false, level: false, shoot: true, aim: true, pulse: true, link: true, flock: true, float: true, breath: true };
+  { const q = new URLSearchParams(location.search).get("fx"); if (q !== null) for (const k in FX) FX[k] = q.split(",").includes(k);
+    const f = new URLSearchParams(location.search).get("fyll") ?? (window.KC_FYLL || null); if (f !== null) for (const k of FILLS) FX[k] = k === f; }
+  const fillNow = () => FILLS.find(k => FX[k]) || "";
+  const applyFx = () => { document.querySelectorAll("svg.kc-map").forEach(v => { for (const k of [...FILLS, "flock", "float", "breath"]) v.classList.toggle("fx-" + k, FX[k] && (v.id === "kc-map" || FILLS.includes(k))); v.classList.toggle("fx-kd", FILLS.some(k => k !== "level" && FX[k])); });
     const b = document.getElementById("kc-pause"); if (b) b.hidden = reduced || !(FX.flock || FX.breath || FX.float || FX.level); };
 
   // what a skill counts for in the match: how often it is named for the job (share), times how unusual the skill is.
@@ -1076,6 +1225,8 @@ main > .hero { z-index: 3; }
     mk("stop", { offset: 0, "stop-color": "#2f7a4a", "stop-opacity": 0.15 }, glow); mk("stop", { offset: 1, "stop-color": "#2f7a4a", "stop-opacity": 0 }, glow);
     mk("circle", { cx: CX, cy: CY, r: 410, fill: `url(#${svg.id}-glow)` }, svg);
     mk("circle", { r: 25.2 }, mk("clipPath", { id: svg.id + "-clip" }, mk("defs", {}, svg)));
+    { const gr = mk("radialGradient", { id: svg.id + "-gloss", cx: 0.32, cy: 0.2, r: 0.8 }, mk("defs", {}, svg));
+      mk("stop", { offset: 0, "stop-color": "#fff", "stop-opacity": 0.8 }, gr); mk("stop", { offset: 0.3, "stop-color": "#fff", "stop-opacity": 0.2 }, gr); mk("stop", { offset: 0.6, "stop-color": "#fff", "stop-opacity": 0 }, gr); mk("stop", { offset: 1, "stop-color": "#1b1d1c", "stop-opacity": 0.1 }, gr); }
     const gSky = live && !reduced ? mk("g", { class: "sky" }, svg) : null;
     const gRings = mk("g", { class: "rings" }, svg), gLines = mk("g", { class: "lines" }, svg), gGhost = mk("g", {}, svg), aim = mk("line", { class: "aim", opacity: 0 }, svg), course = mk("line", { class: "course", opacity: 0 }, svg);
     const gStones = mk("g", { class: "stones" }, svg), gPulse = mk("g", {}, svg), gOcc = mk("g", { class: "occs" }, svg);
@@ -1153,7 +1304,7 @@ main > .hero { z-index: 3; }
       const g = mk("g", { class: "occ", "data-occ": id, opacity: 0 }, gOcc);
       if (live) { g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); }
       const core = mk("g", { class: "core" }, g);
-      mk("circle", { class: "halo", r: 40 }, core); mk("circle", { class: "dot", r: 26 }, core);
+      mk("circle", { class: "halo", r: 40 }, core); mk("circle", { class: "dot", r: 26 }, core); mk("circle", { class: "gloss", r: 25.2, fill: `url(#${svg.id}-gloss)` }, core);
       const lv = mk("g", {}, mk("g", { class: "lvl", "clip-path": `url(#${svg.id}-clip)` }, core)); mk("path", { d: "M-26 0q13 -3.4 26 0t26 0t26 0t26 0V60H-26Z", style: `animation-delay:-${(Math.random() * 5).toFixed(2)}s` }, lv);
       core.style.cssText = `--fd:${(6 + Math.random() * 4).toFixed(1)}s;--fl:-${(Math.random() * 8).toFixed(1)}s;--fx:${(Math.random() * 5 - 2.5).toFixed(1)}px;--fy:${(Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 1.5).toFixed(1)}px`;
       const kds = mk("g", { class: "kds" }, core); mk("circle", { class: "track", r: 31 }, core); mk("circle", { class: "hit", r: 31 }, core);
@@ -1169,11 +1320,19 @@ main > .hero { z-index: 3; }
     }
     // the dots inside a job: its profile as a seed head, heaviest first from the middle out, larger the more it is asked for
     function seeds(nd, m, quiet, wait) {
-      const prof = [...m.have, ...m.miss].sort((a, b) => wt(b) - wt(a)), key = prof.map(x => x.skillId).join(), N = prof.length;
+      const mode = fillNow(), byW = (a, b) => wt(b) - wt(a);
+      // in the ring the ones you have come first, so the dark part is one run: "5 of 15" as you see it
+      const prof = mode === "segs" ? [...m.have].sort(byW).concat([...m.miss].sort(byW)) : [...m.have, ...m.miss].sort(byW), key = mode + "|" + prof.map(x => x.skillId).join(), N = prof.length;
       let born = false;
-      if (nd.kkey !== key) { nd.kds.textContent = ""; nd.kd = new Map(); nd.kkey = key; born = true; const top = Math.max(1e-9, ...prof.map(wt));
-        prof.forEach((x, i) => { const r = N > 1 ? 19.5 * Math.sqrt((i + 0.5) / N) : 0, a = i * 2.39996 - 1.1;
-          nd.kd.set(x.skillId, mk("circle", { class: "kd", "data-s": x.skillId, cx: (r * Math.cos(a)).toFixed(1), cy: (r * Math.sin(a)).toFixed(1), r: (1.7 + 2 * Math.sqrt(wt(x) / top)).toFixed(1) }, nd.kds)); }); }
+      if (nd.kkey !== key) { nd.kds.textContent = ""; nd.kd = new Map(); nd.kkey = key; born = true; const top = Math.max(1e-9, ...prof.map(wt)), f = v => v.toFixed(1);
+        const tight = N > 19, hexAt = i => { if (!i) return [0, 0]; let j = 1, at = 1; while (i >= at + 6 * j) { at += 6 * j; j++; } const a = ((i - at) / (6 * j)) * TAU - Math.PI / 2 + (j % 2 ? 0 : Math.PI / (6 * j)), r = j * (tight ? 6.3 : 8.3); return [r * Math.cos(a), r * Math.sin(a)]; };
+        prof.forEach((x, i) => { let el;
+          if (mode === "ticks") { const a = -Math.PI / 2 + (i / N) * TAU, r1 = 21.5 - (4 + 6.5 * Math.sqrt(wt(x) / top)), c = Math.cos(a), sn = Math.sin(a); el = mk("line", { class: "kd tick", x1: f(r1 * c), y1: f(r1 * sn), x2: f(21.5 * c), y2: f(21.5 * sn) }, nd.kds); }
+          else if (mode === "segs") { const gap = N > 1 ? Math.min(0.1, (TAU / N) * 0.3) : 0.001, a0 = -Math.PI / 2 + (i / N) * TAU + gap / 2, a1 = -Math.PI / 2 + ((i + 1) / N) * TAU - gap / 2;
+            el = mk("path", { class: "kd seg", d: `M${f(31 * Math.cos(a0))} ${f(31 * Math.sin(a0))}A31 31 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${f(31 * Math.cos(a1))} ${f(31 * Math.sin(a1))}` }, nd.kds); }
+          else if (mode === "hex") { const [hx, hy] = hexAt(i); el = mk("circle", { class: "kd", cx: f(hx), cy: f(hy), r: tight ? 2.1 : 2.7 }, nd.kds); }
+          else { const r = N > 1 ? 19.5 * Math.sqrt((i + 0.5) / N) : 0, a = i * 2.39996 - 1.1; el = mk("circle", { class: "kd", cx: f(r * Math.cos(a)), cy: f(r * Math.sin(a)), r: f(1.7 + 2 * Math.sqrt(wt(x) / top)) }, nd.kds); }
+          el.setAttribute("data-s", x.skillId); nd.kd.set(x.skillId, el); }); }
       const have = new Set(m.have.map(x => x.skillId));
       for (const [sid, el] of nd.kd) { const on = have.has(sid); if (on === el.classList.contains("on")) continue;
         el.style.animationDelay = on && wait.has(sid) ? wait.get(sid) + "ms" : ""; el.classList.toggle("on", on); el.classList.toggle("now", on && (born || quiet)); }
@@ -1193,15 +1352,29 @@ main > .hero { z-index: 3; }
     // Only on the live map, on screens with room for the pause button, and only while the map is in sight
     const birds = [], ptr = { x: 0, y: 0, on: false }; let skyRaf = 0, skyT = 0, seen = true;
     if (gSky) {
-      for (let i = 0; i < 26; i++) { const a = Math.random() * TAU, r = 150 + Math.random() * 260, k = i < 4 ? 2 + Math.random() * 0.7 : 0.9 + Math.random() * 0.9;
-        birds.push({ x: CX + r * Math.cos(a), y: CY + r * Math.sin(a), vx: -Math.sin(a), vy: Math.cos(a), k, sp: 0.85 + Math.random() * 0.4, w: Math.random() * TAU, ph: Math.random() * TAU, boost: 0,
-          el: mk("path", { d: "M7 0L-5 -4.6L-2.4 0L-5 4.6Z", "fill-opacity": (0.16 + 0.26 * Math.random()).toFixed(2) }, gSky) }); }
+      // a bird from above, flying towards +x: a body with a forked tail, and one swept wing drawn once and mirrored
+      const BIRD_BODY = "M6.6 0C5 -1.25 1 -1.45 -2.6 -0.95L-7.4 -2.3L-5.7 0L-7.4 2.3L-2.6 0.95C1 1.45 5 1.25 6.6 0Z", BIRD_WING = "M3.3 -0.5C3 -4.2 1 -8.2 -3.4 -11C-2.3 -7.6 -1.5 -3.8 -1.5 -0.5Z";
+      for (let i = 0; i < 24; i++) { const a = Math.random() * TAU, r = 150 + Math.random() * 260;
+        // z: how near the bird is. Near ones are larger, clearer and faster across the picture, and beat their wings more slowly
+        const z = i < 3 ? 0.8 + Math.random() * 0.2 : Math.pow(Math.random(), 1.7) * 0.75, kk = 0.72 + 1.25 * z;
+        const el = mk("g", { "fill-opacity": (0.15 + 0.2 * z).toFixed(2) }, gSky);
+        mk("path", { d: BIRD_BODY }, el); const wl = mk("path", { d: BIRD_WING }, el), wr = mk("path", { d: BIRD_WING }, el);
+        birds.push({ x: CX + r * Math.cos(a), y: CY + r * Math.sin(a), vx: -Math.sin(a), vy: Math.cos(a), k: kk, sp: 0.8 + 0.5 * z + Math.random() * 0.15, w: Math.random() * TAU, ph: Math.random() * TAU, boost: 0,
+          beat: 0.2 / Math.sqrt(kk), amp: 1, glide: false, fl: 30 + Math.random() * 120, hd: a + Math.PI / 2, turn: 0, el, wl, wr }); }
       svg.addEventListener("pointermove", e => { const m = svg.getScreenCTM(); if (!m || !m.a) return; ptr.x = (e.clientX - m.e) / m.a; ptr.y = (e.clientY - m.f) / m.d; ptr.on = e.pointerType !== "touch"; });
       svg.addEventListener("pointerleave", () => (ptr.on = false));
       if ("IntersectionObserver" in window) new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; fly(); }).observe(svg);
     }
+    // sk: the edges of the sky in the map's own units. The picture itself, or in the glass version the whole stage
+    const sk = { l: 24, r: 1076, t: 24, b: 836, sl: 1, sr: 1 };
+    function skyBox() { const m = svg.getScreenCTM(), body = svg.closest(".kc__body"), glass = document.documentElement.classList.contains("kc-glass");
+      const edge = (name, base) => m && m.d && body ? base + (parseFloat(body.style.getPropertyValue(name)) || 0) / m.d : base;   // the part of the picture that lies under text
+      if (!glass || !m || !m.a || !body) { Object.assign(sk, { l: 24, r: 1076, t: edge("--kc-ot", 24), b: 860 - edge("--kc-ob", 24), sl: 1, sr: 1 }); return; }
+      const q = body.getBoundingClientRect(), row = svg.parentNode.getBoundingClientRect();
+      sk.l = Math.min(24, (q.left - m.e) / m.a + 16); sk.r = Math.max(1076, (q.right - m.e) / m.a - 16); sk.t = edge("--kc-ot", 24); sk.b = Math.max(836, (row.bottom - m.f) / m.d - 16);
+      sk.sl = Math.min(1, 400 / Math.max(400, CX - sk.l - 40)); sk.sr = Math.min(1, 400 / Math.max(400, sk.r - CX - 40)); }
     const flying = () => Boolean(gSky) && FX.flock && seen && !small.matches && svg.clientWidth > 0 && !svg.classList.contains("is-paused");
-    function fly() { if (!skyRaf && flying()) { skyT = 0; skyRaf = requestAnimationFrame(sky); } }
+    function fly() { if (live) skyBox(); if (!skyRaf && flying()) { skyT = 0; skyRaf = requestAnimationFrame(sky); } }
     function scatter() { for (const b of birds) { const rx = b.x - CX, ry = b.y - CY, r = Math.hypot(rx, ry) || 1; b.vx += (rx / r) * 2.2; b.vy += (ry / r) * 2.2; b.boost = 2; } }
     function sky(t) {
       skyRaf = 0; if (!flying()) return;
@@ -1213,7 +1386,8 @@ main > .hero { z-index: 3; }
           if (d2 < 16900) { cx += o.x; cy += o.y; mx += o.vx; my += o.vy; n++; } }      // go where the ones nearby go
         if (n) { ax += (cx / n - b.x) * 0.0007 + (mx / n - b.vx) * 0.035; ay += (cy / n - b.y) * 0.0007 + (my / n - b.vy) * 0.035; }
         b.w += (Math.random() - 0.5) * 0.35 * dt; ax += Math.cos(b.w) * 0.014; ay += Math.sin(b.w) * 0.014;  // each has a will of its own
-        const rx = b.x - CX, ry = b.y - CY, r = Math.hypot(rx, ry) || 1;
+        // home is the round map; in the glass version it is stretched to the sides, so some of the flock passes behind the panes
+        const ox = b.x - CX, rx = ox * (ox > 0 ? sk.sr : sk.sl), ry = b.y - CY, r = Math.hypot(rx, ry) || 1;
         const rad = r < 130 ? (130 - r) * 0.0022 : r > 400 ? (400 - r) * 0.0014 : 0;  // not over you, not out of the picture
         ax += (-ry / r) * 0.005 + (rx / r) * rad; ay += (rx / r) * 0.005 + (ry / r) * rad;
         if (rally && t > rally.until) rally = null;
@@ -1222,11 +1396,18 @@ main > .hero { z-index: 3; }
         else if (ptr.on) { const dx = ptr.x - b.x, dy = ptr.y - b.y, d = Math.hypot(dx, dy) || 1;
           if (d < 55) { ax += (-dy / d) * 0.05 - (dx / d) * 0.06; ay += (dx / d) * 0.05 - (dy / d) * 0.06; }   // circle the pointer rather than sit on it
           else if (d < 480) { const f = 0.075 * (1 - d / 480); ax += (dx / d) * f; ay += (dy / d) * f; } }
-        if (b.x < 24) ax += 0.08; else if (b.x > 1076) ax -= 0.08; if (b.y < 24) ay += 0.08; else if (b.y > 836) ay -= 0.08;
+        if (b.x < sk.l) ax += 0.08; else if (b.x > sk.r) ax -= 0.08; if (b.y < sk.t) ay += 0.08; else if (b.y > sk.b) ay -= 0.08;
         b.vx += ax * dt; b.vy += ay * dt; b.boost *= Math.pow(0.95, dt);
         const sp = Math.hypot(b.vx, b.vy) || 1, lim = Math.max(0.9 * b.sp, Math.min(1.9 * b.sp + b.boost, sp)); b.vx *= lim / sp; b.vy *= lim / sp;
         b.x += b.vx * dt; b.y += b.vy * dt;
-        b.el.setAttribute("transform", `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${(Math.atan2(b.vy, b.vx) * 57.296).toFixed(0)}) scale(${b.k.toFixed(2)} ${(b.k * (0.7 + 0.3 * Math.sin(t * 0.009 + b.ph))).toFixed(2)})`);
+        // the wings: a few beats, then a glide with the wings out. Seen from above a beat shortens the wing twice (up and down);
+        // in a turn the bird banks, so the wing on the inside of the turn looks shorter
+        const hd = Math.atan2(b.vy, b.vx); let dh = hd - b.hd; if (dh > Math.PI) dh -= TAU; else if (dh < -Math.PI) dh += TAU; b.hd = hd; b.turn += (dh / dt - b.turn) * 0.12;
+        b.fl -= dt; if (b.fl <= 0) { b.glide = !b.glide && b.boost < 0.6; b.fl = b.glide ? 28 + Math.random() * 80 : 45 + Math.random() * 130; }
+        b.amp += ((b.glide ? 0 : 1) - b.amp) * 0.09 * dt; b.ph += b.beat * (1 + 0.35 * Math.min(2, b.boost)) * dt;
+        const span = 1 - b.amp * 0.6 * (1 - Math.abs(Math.cos(b.ph))), bank = Math.max(-0.42, Math.min(0.42, b.turn * 11));
+        b.wl.setAttribute("transform", `scale(1 ${(span * (1 + bank)).toFixed(2)})`); b.wr.setAttribute("transform", `scale(1 ${(-span * (1 - bank)).toFixed(2)})`);
+        b.el.setAttribute("transform", `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${(hd * 57.296).toFixed(1)}) scale(${b.k.toFixed(2)})`);
       }
       skyRaf = requestAnimationFrame(sky);
     }
@@ -1494,11 +1675,59 @@ main > .hero { z-index: 3; }
   // UNDER: on a laptop or wider, "Mer om yrket" is a card of its own under the map instead of further down the side card.
   // ?kort=sida gives the side card back, and the panel (Shift+L) has a switch
   let UNDER = new URLSearchParams(location.search).get("kort") !== "sida";
+  // GLASS: the glass look, the default since 11 Dec 2026. The standard look: ?glas=0, window.KC_GLAS = 0, or the switch in the panel
+  // STOR: the larger map, laid in under the line of text and the legend (off with ?karta=liten, or the switch in the panel)
+  let STOR = new URLSearchParams(location.search).get("karta") !== "liten";
+  const applyStor = () => document.documentElement.classList.toggle("kc-stor", STOR); applyStor();
+  const glasQ = new URLSearchParams(location.search).get("glas"); let GLASS = glasQ !== null ? glasQ !== "0" : window.KC_GLAS !== 0;
+  const LENS_OK = /Chrome\//.test(navigator.userAgent) && new URLSearchParams(location.search).get("lins") !== "0";
+  const applyGlass = () => { document.documentElement.classList.toggle("kc-glass", GLASS); if (!GLASS) document.documentElement.classList.remove("kc-lens"); }; applyGlass();
+  // lens(): for each pane, a map of where the light bends (red = sideways, green = up and down), drawn for the pane's own size
+  // and rounded corners, and a filter that moves the picture behind the pane by it. Remade only when a pane changes size
+  const lensSize = new Map();
+  const lens = () => { if (!GLASS || !LENS_OK) return; const NS = "http://www.w3.org/2000/svg";
+    let host = $("kc-lens"); if (!host) { host = document.createElementNS(NS, "svg"); host.id = "kc-lens"; host.setAttribute("aria-hidden", "true"); host.style.cssText = "position:absolute;width:0;height:0;overflow:hidden"; document.body.appendChild(host); }
+    for (const [id, sel, rad, bez, power] of [["main", ".kc__main", 22, 26, 46], ["legend", "#kc-legend", 18, 14, 26], ["more", ".kc__card-b > .kc__more", 22, 26, 46]]) {
+      const el = $("app").querySelector(sel); if (!el) continue; const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight); if (!w || !h || lensSize.get(id) === w + "x" + h) continue; lensSize.set(id, w + "x" + h);
+      const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const cx = cv.getContext("2d"), im = cx.createImageData(w, h), d = im.data, hw = w / 2, hh = h / 2, R = Math.min(rad, hw, hh);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; let dx = 0, dy = 0;
+        // distance in from the edge of the rounded box, and the direction straight out of it
+        const px = Math.abs(x + 0.5 - hw) - (hw - R), py = Math.abs(y + 0.5 - hh) - (hh - R), sx = x + 0.5 < hw ? -1 : 1, sy = y + 0.5 < hh ? -1 : 1;
+        let dist, nx, ny; if (px > 0 && py > 0) { const l = Math.hypot(px, py) || 1; dist = R - l; nx = sx * px / l; ny = sy * py / l; } else if (px > py) { dist = -px; nx = sx; ny = 0; } else { dist = -py; nx = 0; ny = sy; }
+        if (dist < bez) { const t = 1 - Math.max(0, dist) / bez, m = t * t * (3 - 2 * t) * t; dx = -nx * m; dy = -ny * m; }
+        d[i] = 128 + dx * 127; d[i + 1] = 128 + dy * 127; d[i + 2] = 128; d[i + 3] = 255; }
+      cx.putImageData(im, 0, 0);
+      let f = $("kc-lens-" + id); if (!f) { f = document.createElementNS(NS, "filter"); f.id = "kc-lens-" + id; f.setAttribute("color-interpolation-filters", "sRGB"); f.setAttribute("filterUnits", "userSpaceOnUse"); f.setAttribute("primitiveUnits", "userSpaceOnUse");
+        f.innerHTML = `<feImage result="m" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="m" xChannelSelector="R" yChannelSelector="G"/>`; host.appendChild(f); }
+      for (const [k, v] of [["x", 0], ["y", 0], ["width", w], ["height", h]]) { f.setAttribute(k, v); f.firstChild.setAttribute(k, v); }
+      f.firstChild.setAttribute("href", cv.toDataURL()); f.lastChild.setAttribute("scale", power); }
+    document.documentElement.classList.add("kc-lens"); };
+  { let raf = 0, ev = null; const app = () => $("app");   // the light on the panes follows the pointer
+    addEventListener("pointermove", e => { if (!GLASS || e.pointerType === "touch") return; ev = e; if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; for (const el of app().querySelectorAll(".kc__main, .kc__card-b > .kc__more")) { const r = el.getBoundingClientRect(), inside = ev.clientX > r.left - 80 && ev.clientX < r.right + 80 && ev.clientY > r.top - 80 && ev.clientY < r.bottom + 80;
+        el.style.setProperty("--lit", inside ? 1 : 0); if (inside) { el.style.setProperty("--mx", (ev.clientX - r.left).toFixed(0) + "px"); el.style.setProperty("--my", (ev.clientY - r.top).toFixed(0) + "px"); } } }); }, { passive: true }); }
   const under = () => UNDER && matchMedia("(min-width: 1024px)").matches;
   // the row with the map and the side card is as high as the screen has room for under the rows above it
+  // over(): how far the map goes in under the line of text (--kc-ot) and the legend (--kc-ob). The circle's outer ring stops
+  // 30 units from the picture's top and bottom edge; the map may grow until the ring would reach the text, and never wider than its column
+  const OV = new URLSearchParams(location.search).get("ov");
+  let ovKey = "";
+  const overlap = () => { const body = $("kc-body"), col = body.querySelector(".kc__mapcol"), st = col.querySelector(".kc__status"), lg = $("kc-legend");
+    if (!STOR || !under()) { body.style.removeProperty("--kc-ot"); body.style.removeProperty("--kc-ob"); ovKey = ""; return; }
+    const hs = st.offsetHeight, hl = lg.offsetHeight + parseFloat(getComputedStyle(lg).marginBottom || 0), room = col.clientHeight - hs - hl, wide = col.clientWidth * 860 / 1100;
+    // the most the picture can use: all of the column's height, or the height its width allows
+    const max = Math.max(0, Math.min(col.clientHeight, wide) - room), share = OV !== null ? +OV : 1;
+    // the jobs, their names and the stones stay inside 90–770 of the picture's 860 units (measured over 420 maps), so the text may
+    // cover 62 units at each end, and no more. The scale depends on the answer, so it is narrowed down in three rounds
+    let t = Math.min(hs - 4, max * hs / (hs + hl)) * share, b = Math.min(hl - 4, max * hl / (hs + hl)) * share;
+    for (let i = 0; i < 3; i++) { const k = (room + t + b) / 860; t = Math.min(t, 62 * k + 12); b = Math.min(b, 62 * k + 6); }
+    const key = Math.max(0, t).toFixed(1) + "px " + Math.max(0, b).toFixed(1) + "px"; if (key === ovKey) return; ovKey = key;
+    body.style.setProperty("--kc-ot", key.split(" ")[0]); body.style.setProperty("--kc-ob", key.split(" ")[1]);
+    try { orbit.fly(); } catch (e) { /* the map is not made yet */ } };
   const fitRow = () => { const app = $("app"), body = $("kc-body"); app.classList.toggle("kc-under", UNDER); if (body.hidden) return;
     let key = "sida";
-    if (under()) { const top = body.getBoundingClientRect().top - app.getBoundingClientRect().top, row = Math.max(420, Math.max(600, innerHeight - 24) - top) + "px"; body.style.setProperty("--kc-row", row); key = row + "|" + innerWidth; }
+    if (under()) { const top = body.getBoundingClientRect().top - app.getBoundingClientRect().top, row = Math.max(420, Math.max(600, innerHeight - 24) - top) + "px"; body.style.setProperty("--kc-row", row); key = row + "|" + innerWidth + "|" + STOR; }
+    overlap();
     // the room beside the map changed (a window resized, the row of skills grew, the layout switched): the side card is fitted again
     if (key !== fitKey) { const first = fitKey === null; fitKey = key; if (!first && !drawing) requestAnimationFrame(() => { if (step === 3 && S.me) drawCard(); }); } };
   let fitKey = null, drawing = false;
@@ -1687,6 +1916,7 @@ main > .hero { z-index: 3; }
     if (fk && over()) { fk.remove(); $("kc-card").querySelectorAll(".kc__facts > .alt").forEach(e => e.classList.remove("alt")); }
     // a long name, a requirement and a low screen at once: the way down goes (the page scrolls there anyway), then the air between the parts
     if (over()) main.querySelector(".kc__down")?.remove(); if (over()) main.classList.add("is-tight");
+    if (over()) { main.classList.add("is-tighter"); const g = main.querySelector(".kc__head > div:first-child > p:not(.kc__title)"); if (g) g.title = g.textContent; }
     if (anim) box.classList.add("kc__card-in"); };
   let shownMiss = 0;
   const moreBelow = () => { const c = $("kc-card"); c.parentNode.classList.toggle("is-more", c.scrollHeight - c.scrollTop - c.clientHeight > 12); };
@@ -1736,7 +1966,7 @@ main > .hero { z-index: 3; }
       <div class="kc__col kc__col--miss">${missFar.length && missNear.length ? `<div><p class="kc__h4">Saknas</p>${bars(missNear.slice(0, nNear), "miss")}</div><div><p class="kc__h4">Saknas, nytt område för dig</p>${bars(missFar.slice(0, 7 - nNear), "miss")}</div>` : `<div><p class="kc__h4">${missFar.length ? "Saknas, nytt område för dig" : "Saknas"}</p>${bars(m.miss.slice(0, 7), "miss")}</div>`}</div>
       ${m.self ? "" : edusHtml(m.o)}${jobsHtml(m.o)}
       ${unsure(m.o) ? `<p class="kc__srcnote">${unsure(m.o)}</p>` : ""}</div></div>`;
-    fitSide(); if (fresh) $("kc-card").scrollTop = 0; moreBelow();
+    overlap(); fitSide(); lens(); if (fresh) $("kc-card").scrollTop = 0; moreBelow();
     { const sc = $("kc-card").querySelector(".kc__score"), box = $("kc-card").querySelector(".kc__bridge"), head = sc ? sc.textContent : "", boxKey = box ? box.className + "|" + box.textContent : "";
       if (!fresh && sc && head !== shownHead) sc.classList.add("kc__swap");
       if (!fresh && box && boxKey !== shownBox) box.classList.add(box.classList.contains("ok") && shownBox && !shownBox.startsWith("kc__bridge ok") ? "kc__won" : "kc__swap");
@@ -1804,7 +2034,9 @@ main > .hero { z-index: 3; }
       if (shownSay !== null && key !== shownSay) { st.classList.remove("kc__swap"); void st.offsetWidth; st.classList.add("kc__swap"); } shownSay = key; }
     // the legend names what this map can show. It does not follow the selection: a key that came and went with each job
     // you picked broke the row in two and took 24 px from the map, which then drew itself at a new scale
-    const lg = { dots: FX.dots && top8.length > 0, unknown: top8.some(m => outlook(m.b) === "unknown"), flow: top8.some(m => m.trans), stone: top8.some(m => left(m) > farLeft(m)), far: top8.some(m => farLeft(m) > 0), goal: top8.some(m => m.goal), new: top8.some(m => m.fresh), lock: top8.some(m => m.need.length) };
+    { const k = fillNow(), el = $("kc-legend").querySelector('[data-k="dots"]'); el.firstChild.className = "kc__kdmark" + (k === "ticks" ? " is-tick" : k === "segs" ? " is-seg" : "");
+      el.lastChild.textContent = k === "ticks" ? "Mörkt streck: kompetens du har" : k === "segs" ? "Mörk del av ringen: kompetens du har" : "Fylld prick: kompetens du har"; }
+    const lg = { dots: FILLS.some(k => k !== "level" && FX[k]) && top8.length > 0, unknown: top8.some(m => outlook(m.b) === "unknown"), flow: top8.some(m => m.trans), stone: top8.some(m => left(m) > farLeft(m)), far: top8.some(m => farLeft(m) > 0), goal: top8.some(m => m.goal), new: top8.some(m => m.fresh), lock: top8.some(m => m.need.length) };
     $("app").querySelectorAll("#kc-legend [data-k], #kc-key [data-k]").forEach(e => (e.hidden = !lg[e.dataset.k]));
     $("kc-goal-find").hidden = S.goals.length >= MAX_GOALS; $("kc-goal-on").hidden = !S.goals.length; $("kc-goal").placeholder = S.goals.length ? "Lägg till ett målyrke till" : "Sök ett yrke du vill nå";
     $("kc-goal-on").innerHTML = S.goals.map(id => `<span class="kc__goal-c${shownGoals.has(id) ? "" : " kc__chip--in"}"><button type="button" class="kc__goal-n" data-occ="${id}" aria-current="${S.sel === id}">${esc(occs.get(id).label)}</button><button type="button" class="kc__goal-x" data-goal="${id}" aria-label="Ta bort målyrket ${esc(occs.get(id).label)}"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6"/></svg></button></span>`).join(""); shownGoals = new Set(S.goals);
@@ -1824,12 +2056,15 @@ main > .hero { z-index: 3; }
     if (p) { const b = p.lastChild; b.hidden = !b.hidden; p.firstChild.setAttribute("aria-expanded", !b.hidden); return; }
     p = document.createElement("div"); p.id = "kc-labb"; p.className = "kc-labb";
     p.innerHTML = `<button type="button" class="kc-labb__t" aria-expanded="${!closed}" aria-label="Kartans rörelser" title="Kartans rörelser"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h5M13 5h1M2 11h1M9 11h5"/><circle cx="10" cy="5" r="2.2"/><circle cx="6" cy="11" r="2.2"/></svg></button><div class="kc-labb__b"${closed ? " hidden" : ""}><b>Kartans rörelser</b><small>I cirklarna</small>`
-      + [["dots", "Prickar: yrkets kompetenser"], ["level", "Nivå som stiger"], ["", "Tomt, som förut"]].map(([k, t]) => `<label><input type="radio" name="kc-fill" value="${k}"${(k ? FX[k] : !FX.dots && !FX.level) ? " checked" : ""}>${t}</label>`).join("")
+      + [["segs", "Ringen i delar: en per kompetens"], ["ticks", "Streck som på en urtavla"], ["hex", "Prickar i jämna ringar"], ["dots", "Prickar, störst i mitten"], ["level", "Nivå som stiger"], ["", "Tomt"]].map(([k, t]) => `<label><input type="radio" name="kc-fill" value="${k}"${k === fillNow() ? " checked" : ""}>${t}</label>`).join("")
+      + `<small>Utseende</small><label><input type="checkbox" data-glas${GLASS ? " checked" : ""}>Glas</label><label><input type="checkbox" data-stor${STOR ? " checked" : ""}>Större karta</label>`
       + `<small>Kortet</small><label><input type="checkbox" data-kort${UNDER ? " checked" : ""}>Mer om yrket under kartan</label>`
       + "<small>Rörelser</small>" + [["shoot", "Linjen skjuter ut från mitten"], ["aim", "Siktlinje mot yrket du pekar på"], ["pulse", "Kompetenser skjuter ut"], ["link", "Kompetens pekar ut yrken"], ["flock", "Flock i bakgrunden"], ["float", "Yrkena svävar"], ["breath", "Mitten andas"]].map(([k, t]) => `<label><input type="checkbox" data-kfx="${k}"${FX[k] ? " checked" : ""}>${t}</label>`).join("") + "<small>Skift+L öppnar och stänger</small></div>";
     p.firstChild.onclick = () => labb();
-    p.addEventListener("change", e => { if ("kort" in e.target.dataset) { UNDER = e.target.checked; fitRow(); if (S.me) render(); return; }
-      if (e.target.name === "kc-fill") { FX.dots = e.target.value === "dots"; FX.level = e.target.value === "level"; } else FX[e.target.dataset.kfx] = e.target.checked;
+    p.addEventListener("change", e => { if ("stor" in e.target.dataset) { STOR = e.target.checked; applyStor(); fitRow(); if (S.me) render(); return; }
+      if ("glas" in e.target.dataset) { GLASS = e.target.checked; applyGlass(); fitKey = "glas"; fitRow(); if (S.me) render(); orbit.fly(); return; }
+      if ("kort" in e.target.dataset) { UNDER = e.target.checked; fitRow(); if (S.me) render(); return; }
+      if (e.target.name === "kc-fill") { for (const k of FILLS) FX[k] = e.target.value === k; } else FX[e.target.dataset.kfx] = e.target.checked;
       applyFx(); orbit.link(null); if (S.me) render(); orbit.fly(); });
     document.body.appendChild(p); };
   addEventListener("keydown", e => { if (e.key === "L" && e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement ? document.activeElement.tagName : "")) labb(); });
