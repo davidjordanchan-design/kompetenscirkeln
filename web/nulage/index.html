@@ -99,10 +99,9 @@
 .kc-map .spoke { stroke: var(--kc-ink); stroke-opacity: .1; stroke-width: 1.25; }
 .kc-map :is(.flow, .flow-dots) { stroke: var(--kc-ink); stroke-opacity: 0; stroke-linecap: round; transition: stroke-opacity .4s ease; }
 .kc-map .flow { stroke-width: 13; }
-.kc-map .flow-dots { stroke-width: 4.5; stroke-dasharray: 0 17; animation: kc-flow 1.5s linear infinite; }
+.kc-map .flow-dots { stroke-width: 4.5; stroke-dasharray: 0 17; } .kc-map.sky-on .flow-dots { visibility: hidden; }
 .kc-map .sp.is-trans .flow { stroke-opacity: .06; }
 .kc-map .sp.is-trans .flow-dots { stroke-opacity: .42; }
-@keyframes kc-flow { to { stroke-dashoffset: -17; } }
 .kc-map .course { stroke: var(--kc-ink); stroke-width: 2.25; stroke-linecap: round; }
 .kc-map .stone { fill: #fff; stroke: var(--kc-miss); stroke-width: 1.75; stroke-dasharray: 3 2.2; transition: fill .3s ease; }
 .kc-map .stone.is-far { fill: var(--kc-miss); stroke-dasharray: none; }
@@ -159,10 +158,7 @@
 .kc-map.is-skill .kd { fill-opacity: .08; }
 .kc-map.is-skill .kd.hl { fill: var(--kc-have); fill-opacity: 1; transform: scale(2.1); }
 .kc-map.is-skill .occ.has-skill .halo { fill: var(--kc-have); fill-opacity: .14; }
-/* the jobs drift a little where they stand, each at its own pace */
-.kc-map.fx-float:not(.is-paused) .occ .core { animation: kc-float var(--fd, 7s) ease-in-out var(--fl, 0s) infinite; }
-@keyframes kc-float { 0%, 100% { translate: 0 0; } 50% { translate: var(--fx, 0) var(--fy, -3px); } }
-@media (max-width: 639px) { .kc-map .occ .core, .kc-map .lvl path { animation: none !important; } }
+@media (max-width: 639px) { .kc-map .lvl path { animation: none !important; } }
 /* a skill you tick shoots out from you to every job that asks for it, and the job answers with a ring */
 .kc-map .pulse { stroke: var(--kc-have); stroke-width: 4; stroke-linecap: round; pointer-events: none; }
 .kc-map .pulse.back { stroke: var(--kc-soft); stroke-width: 3; }
@@ -173,14 +169,11 @@
 @keyframes kc-hit { from { opacity: .7; transform: scale(.85); } to { opacity: 0; transform: scale(1.3); } }
 .kc-map .me.kick .me-dot { animation: kc-kick .4s var(--kc-ease); transform-box: fill-box; transform-origin: center; }
 @keyframes kc-kick { 40% { transform: scale(1.14); } }
-/* life in the map: the middle breathes, and a loose flock circles in the background. Both stop with the pause button */
-.kc-map .me .breath { fill: none; stroke: var(--kc-ink); stroke-width: 1.5; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; }
-.kc-map.fx-breath:not(.is-paused):not(.static) .me .breath { animation: kc-breath 4.2s var(--kc-ease) infinite; }
-@keyframes kc-breath { 0% { opacity: .26; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.75); } }
-.kc-map .sky { transition: opacity .6s ease; } .kc-map .sky path { fill: #2f7a4a; pointer-events: none; }
-.kc-map .sky g { will-change: transform; }
-.kc-map:not(.fx-flock) .sky { opacity: 0; }
-@media (max-width: 639px) { .kc-map .sky { display: none; } .kc-map .me .breath { animation: none !important; } }
+/* life in the map: the middle breathes, a loose flock circles in the background and dots travel along the common moves.
+   All of it is drawn on a canvas of its own behind the map (.kc__sky), so the map is not painted again for every frame.
+   It stops with the pause button */
+.kc__sky { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+@media (max-width: 639px) { .kc__sky { display: none; } }
 .kc__pause { margin-left: auto; flex: none; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 1px solid var(--u-line-2); border-radius: 50%; background: #fff; color: var(--u-muted); cursor: pointer; }
 .kc__pause:hover { color: var(--u-ink); } .kc__pause[hidden] { display: none; } .kc__pause svg { width: 10px; height: 10px; }
 .kc__pause .p { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; } .kc__pause .s { fill: currentColor; display: none; }
@@ -200,7 +193,6 @@
 .kc-map.is-hovering .occ:not(.is-hover):not(.is-sel) :is(.core, .name) { opacity: .5; }
 .kc-map [data-occ] { cursor: pointer; outline: none; }
 .kc-map [data-occ]:focus-visible .halo { fill-opacity: .05; stroke: var(--action); stroke-width: 2.5; }
-.kc-map.static .flow-dots { animation: none; }
 @media (prefers-reduced-motion: reduce) { .kc-map * { transition: none !important; animation: none !important; } }
 
 /* the app frame: the whole tool in one window across the wrap */
@@ -665,7 +657,7 @@ main > .hero { z-index: 3; }
   background: radial-gradient(38% 46% at 14% 8%, rgba(176, 222, 190, .95), transparent 70%), radial-gradient(34% 40% at 88% 4%, rgba(190, 226, 232, .9), transparent 70%),
     radial-gradient(40% 44% at 96% 62%, rgba(248, 226, 190, .9), transparent 72%), radial-gradient(42% 46% at 58% 104%, rgba(246, 214, 204, .85), transparent 70%),
     radial-gradient(36% 40% at 4% 86%, rgba(204, 232, 214, .9), transparent 70%), #f1f4f0;
-  background-size: 130% 130%; animation: kc-amb 46s ease-in-out infinite alternate; }
+  background-size: 130% 130%; animation: kc-amb 46s steps(138) infinite alternate; }
 @keyframes kc-amb { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
 html.kc-glass:has(#kc-map.is-paused) .app.ui::before { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .kc-glass .app.ui::before { animation: none; } }
@@ -696,7 +688,6 @@ html.kc-glass:has(#kc-map.is-paused) .app.ui::before { animation-play-state: pau
 .kc-map .gloss { display: none; pointer-events: none; }
 .kc-glass .kc-map .gloss { display: block; }
 .kc-glass .kc-map .occ .dot, .kc-glass .kc-map .me .me-out { filter: drop-shadow(0 3px 4px rgba(22, 40, 30, .16)); }
-.kc-glass .kc-map .sky path { fill: #24704a; }
 .kc-glass .kc-map .occ.o-high .dot { fill: #cfe9d5; } .kc-glass .kc-map .occ.o-mid .dot { fill: #f5e6bd; } .kc-glass .kc-map .occ.o-low .dot { fill: #f5d5cb; } .kc-glass .kc-map .occ.o-unknown .dot { fill: #e6e7e4; }
 /* the cards: floating panes */
 .kc-glass .kc__side { border-left: 0; }
@@ -823,6 +814,7 @@ html.kc-glass:has(#kc-map.is-paused) .app.ui::before { animation-play-state: pau
           <aside class="kc__next kc__s2" aria-live="polite"><h3 id="kc-self-h">Ditt yrke i dag</h3><ol class="kc__near kc__near--self" id="kc-self"></ol><h3>Närmast just nu</h3><ol class="kc__near" id="kc-near"></ol><p class="kc__sub" id="kc-count"></p><button type="button" class="btn btn--primary" id="kc-go">Visa kartan<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button></aside>
         </div>
         <div class="kc__body" id="kc-body" hidden>
+          <canvas class="kc__sky" id="kc-sky" aria-hidden="true"></canvas>
           <div class="kc__mapcol">
             <p class="kc__status" role="status"><span id="kc-say"></span> <span id="kc-few" hidden>Få yrken delar det du har markerat. Lägg till fler kompetenser så visas fler.</span> <span id="kc-thin" hidden></span> <span id="kc-new" hidden></span></p>
             <svg class="kc-map" id="kc-map" viewBox="0 0 1100 860" role="img" aria-label="Karta: du i mitten och närliggande yrken runt om, närmare mitten ju mer du redan kan"></svg>
@@ -1231,12 +1223,12 @@ html.kc-glass:has(#kc-map.is-paused) .app.ui::before { animation-play-state: pau
     mk("circle", { r: 25.2 }, mk("clipPath", { id: svg.id + "-clip" }, mk("defs", {}, svg)));
     { const gr = mk("radialGradient", { id: svg.id + "-gloss", cx: 0.32, cy: 0.2, r: 0.8 }, mk("defs", {}, svg));
       mk("stop", { offset: 0, "stop-color": "#fff", "stop-opacity": 0.8 }, gr); mk("stop", { offset: 0.3, "stop-color": "#fff", "stop-opacity": 0.2 }, gr); mk("stop", { offset: 0.6, "stop-color": "#fff", "stop-opacity": 0 }, gr); mk("stop", { offset: 1, "stop-color": "#1b1d1c", "stop-opacity": 0.1 }, gr); }
-    const gSky = live && !reduced ? mk("g", { class: "sky" }, svg) : null;
+    const cv = live && !reduced ? document.getElementById("kc-sky") : null, sky2d = cv && cv.getContext && window.Path2D ? cv.getContext("2d") : null;
     const gRings = mk("g", { class: "rings" }, svg), gLines = mk("g", { class: "lines" }, svg), gGhost = mk("g", {}, svg), aim = mk("line", { class: "aim", opacity: 0 }, svg), course = mk("line", { class: "course", opacity: 0 }, svg);
     const gStones = mk("g", { class: "stones" }, svg), gPulse = mk("g", {}, svg), gOcc = mk("g", { class: "occs" }, svg);
     const gMe = mk("g", { class: "me", transform: `translate(${CX} ${CY})` }, svg), meCore = mk("g", {}, gMe);
     // you are drawn like the jobs: the fill shows the outlook for your own occupation, the ring how much of what its ads ask for you have
-    mk("circle", { class: "breath", r: 36 }, meCore); mk("circle", { class: "halo", r: 40 }, meCore); mk("circle", { class: "me-out", r: 30 }, meCore); mk("circle", { class: "track", r: 33 }, meCore);
+    mk("circle", { class: "halo", r: 40 }, meCore); mk("circle", { class: "me-out", r: 30 }, meCore); mk("circle", { class: "track", r: 33 }, meCore);
     const ARC_ME = TAU * 33, meArc = mk("circle", { class: "arc", r: 33, transform: "rotate(-90)" }, meCore), meA = { cur: { v: 0 } };
     mk("circle", { class: "me-dot", r: 20 }, meCore);
     mk("text", { class: "me-du", y: 5, "text-anchor": "middle" }, meCore).textContent = "Du";
@@ -1310,15 +1302,14 @@ html.kc-glass:has(#kc-map.is-paused) .app.ui::before { animation-play-state: pau
       const core = mk("g", { class: "core" }, g);
       mk("circle", { class: "halo", r: 40 }, core); mk("circle", { class: "dot", r: 26 }, core); mk("circle", { class: "gloss", r: 25.2, fill: `url(#${svg.id}-gloss)` }, core);
       const lv = mk("g", {}, mk("g", { class: "lvl", "clip-path": `url(#${svg.id}-clip)` }, core)); mk("path", { d: "M-26 0q13 -3.4 26 0t26 0t26 0t26 0V60H-26Z", style: `animation-delay:-${(Math.random() * 5).toFixed(2)}s` }, lv);
-      core.style.cssText = `--fd:${(6 + Math.random() * 4).toFixed(1)}s;--fl:-${(Math.random() * 8).toFixed(1)}s;--fx:${(Math.random() * 5 - 2.5).toFixed(1)}px;--fy:${(Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 1.5).toFixed(1)}px`;
-      const kds = mk("g", { class: "kds" }, core); mk("circle", { class: "track", r: 31 }, core); mk("circle", { class: "hit", r: 31 }, core);
+            const kds = mk("g", { class: "kds" }, core); mk("circle", { class: "track", r: 31 }, core); mk("circle", { class: "hit", r: 31 }, core);
       const arc = mk("circle", { class: "arc", r: 31, transform: "rotate(-90)" }, core), pct = mk("text", { class: "pct", y: 5.5, "text-anchor": "middle" }, core);
       const lock = mk("g", { class: "lock", transform: "translate(25 -25)" }, core);
       mk("circle", { r: 9.5 }, lock); mk("rect", { x: -4, y: -1, width: 8, height: 6, rx: 1.2 }, lock); mk("path", { d: "M-2.4 -1v-1.6a2.4 2.4 0 0 1 4.8 0v1.6" }, lock);
       mk("circle", { class: "goalring", r: 38 }, core); mk("circle", { class: "ping", r: 31 }, core); mk("circle", { class: "new", cx: -24, cy: -24, r: 6 }, core);
       const lab = mk("g", { class: "lab" }, g), sp = mk("g", { class: "sp", opacity: 0 }, gLines);
       mk("line", { class: "flow" }, sp); mk("line", { class: "flow-dots" }, sp); mk("line", { class: "spoke" }, sp);
-      const nd = { g, core, arc, pct, lab, sp, kds, lv, kd: new Map(), kkey: null, name: mk("text", { class: "name" }, lab), sub: mk("text", { class: "sub" }, lab), lb: { cur: { o: 1 } }, p: -1 };
+      const nd = { g, core, arc, pct, lab, sp, kds, lv, tr: false, ta: 0, fl: { d: 6 + Math.random() * 4, p: Math.random() * 8, x: Math.random() * 5 - 2.5, y: (Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 1.5) }, kd: new Map(), kkey: null, name: mk("text", { class: "name" }, lab), sub: mk("text", { class: "sub" }, lab), lb: { cur: { o: 1 } }, p: -1 };
       nodes.set(id, nd);
       return nd;
     }
@@ -1352,38 +1343,73 @@ html.kc-glass:has(#kc-map.is-paused) .app.ui::before { animation-play-state: pau
       go(p, { t: 1 }, back ? 420 : 520, j * 90, () => { p.el.remove(); pulses.delete(p); if (!back && nodes.get(nd.g.dataset.occ) === nd) land(nd); }, back ? e3 : e4);
     }
 
-    // life in the background: a flock that roams the map, is drawn to the pointer and scatters when a skill shoots out.
+    // life in the background: a flock that roams the map, is drawn to the pointer and scatters when a skill shoots out; the middle
+    // that breathes; dots that travel out along the common moves; and the jobs' slow drift where they stand.
+    // The first three are drawn on a canvas behind the map, and the drift is set six times less often than the screen is drawn:
+    // anything that moves inside the picture itself makes the browser paint the whole map again, sixty times a second.
     // Only on the live map, on screens with room for the pause button, and only while the map is in sight
-    const birds = [], ptr = { x: 0, y: 0, on: false }; let skyRaf = 0, skyT = 0, seen = true;
-    if (gSky) {
+    const birds = [], ptr = { x: 0, y: 0, on: false }, cT = { s: 1, x: 0, y: 0 };
+    let skyRaf = 0, skyT = 0, skyN = 0, seen = true, shown = false, flockA = FX.flock ? 1 : 0, floated = false, skyCol = "#2f7a4a", BODY = null, WING = null;
+    if (sky2d) {
       // a bird from above, flying towards +x: a body with a forked tail, and one swept wing drawn once and mirrored
-      const BIRD_BODY = "M6.6 0C5 -1.25 1 -1.45 -2.6 -0.95L-7.4 -2.3L-5.7 0L-7.4 2.3L-2.6 0.95C1 1.45 5 1.25 6.6 0Z", BIRD_WING = "M3.3 -0.5C3 -4.2 1 -8.2 -3.4 -11C-2.3 -7.6 -1.5 -3.8 -1.5 -0.5Z";
+      BODY = new Path2D("M6.6 0C5 -1.25 1 -1.45 -2.6 -0.95L-7.4 -2.3L-5.7 0L-7.4 2.3L-2.6 0.95C1 1.45 5 1.25 6.6 0Z"); WING = new Path2D("M3.3 -0.5C3 -4.2 1 -8.2 -3.4 -11C-2.3 -7.6 -1.5 -3.8 -1.5 -0.5Z");
       for (let i = 0; i < 24; i++) { const a = Math.random() * TAU, r = 150 + Math.random() * 260;
         // z: how near the bird is. Near ones are larger, clearer and faster across the picture, and beat their wings more slowly
         const z = i < 3 ? 0.8 + Math.random() * 0.2 : Math.pow(Math.random(), 1.7) * 0.75, kk = 0.72 + 1.25 * z;
-        const el = mk("g", { "fill-opacity": (0.15 + 0.2 * z).toFixed(2) }, gSky);
-        mk("path", { d: BIRD_BODY }, el); const wl = mk("path", { d: BIRD_WING }, el), wr = mk("path", { d: BIRD_WING }, el);
         birds.push({ x: CX + r * Math.cos(a), y: CY + r * Math.sin(a), vx: -Math.sin(a), vy: Math.cos(a), k: kk, sp: 0.8 + 0.5 * z + Math.random() * 0.15, w: Math.random() * TAU, ph: Math.random() * TAU, boost: 0,
-          beat: 0.2 / Math.sqrt(kk), amp: 1, glide: false, fl: 30 + Math.random() * 120, hd: a + Math.PI / 2, turn: 0, el, wl, wr }); }
+          beat: 0.2 / Math.sqrt(kk), amp: 1, glide: false, fl: 30 + Math.random() * 120, hd: a + Math.PI / 2, turn: 0, op: 0.15 + 0.2 * z, wl: 1, wr: -1 }); }
       svg.addEventListener("pointermove", e => { const m = svg.getScreenCTM(); if (!m || !m.a) return; ptr.x = (e.clientX - m.e) / m.a; ptr.y = (e.clientY - m.f) / m.d; ptr.on = e.pointerType !== "touch"; });
       svg.addEventListener("pointerleave", () => (ptr.on = false));
       if ("IntersectionObserver" in window) new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; fly(); }).observe(svg);
     }
-    // sk: the edges of the sky in the map's own units. The picture itself, or in the glass version the whole stage
+    // sk: the edges of the sky in the map's own units. The picture itself, or in the glass version the whole stage.
+    // cT: from the map's units to the canvas's own points, which follow the screen's (at most two to a CSS pixel)
     const sk = { l: 24, r: 1076, t: 24, b: 836, sl: 1, sr: 1 };
     function skyBox() { const m = svg.getScreenCTM(), body = svg.closest(".kc__body"), glass = document.documentElement.classList.contains("kc-glass");
+      shown = svg.clientWidth > 0;
+      if (sky2d && m && m.a) { const c = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1), w = Math.round(c.width * d), h = Math.round(c.height * d);
+        if (w && h && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; }
+        cT.s = m.a * d; cT.x = (m.e - c.left) * d; cT.y = (m.f - c.top) * d; skyCol = glass ? "#24704a" : "#2f7a4a"; }
       const edge = (name, base) => m && m.d && body ? base + (parseFloat(body.style.getPropertyValue(name)) || 0) / m.d : base;   // the part of the picture that lies under text
       if (!glass || !m || !m.a || !body) { Object.assign(sk, { l: 24, r: 1076, t: edge("--kc-ot", 24), b: 860 - edge("--kc-ob", 24), sl: 1, sr: 1 }); return; }
       const q = body.getBoundingClientRect(), row = svg.parentNode.getBoundingClientRect();
       sk.l = Math.min(24, (q.left - m.e) / m.a + 16); sk.r = Math.max(1076, (q.right - m.e) / m.a - 16); sk.t = edge("--kc-ot", 24); sk.b = Math.max(836, (row.bottom - m.f) / m.d - 16);
       sk.sl = Math.min(1, 400 / Math.max(400, CX - sk.l - 40)); sk.sr = Math.min(1, 400 / Math.max(400, sk.r - CX - 40)); }
-    const flying = () => Boolean(gSky) && FX.flock && seen && !small.matches && svg.clientWidth > 0 && !svg.classList.contains("is-paused");
-    function fly() { if (live) skyBox(); if (!skyRaf && flying()) { skyT = 0; skyRaf = requestAnimationFrame(sky); } }
+    const moves = () => { for (const nd of nodes.values()) if (nd.tr) return true; return false; };
+    const flying = () => Boolean(sky2d) && seen && shown && !small.matches && !svg.classList.contains("is-paused") && (FX.flock || FX.breath || FX.float || flockA > 0.01 || moves());
+    const unfloat = () => { if (!floated) return; floated = false; for (const nd of nodes.values()) nd.core.style.translate = ""; };
+    function fly() { if (live) skyBox(); if (!sky2d || skyRaf) return;
+      if (flying()) { skyT = 0; svg.classList.add("sky-on"); skyRaf = requestAnimationFrame(sky); } else rest(); }
+    // at rest (paused, out of sight, everything switched off): the flock stays where it was, and the dots stand still in the picture
+    function rest() { svg.classList.remove("sky-on"); if (!FX.flock) flockA = 0; if (!FX.float) unfloat(); skyDraw(0, false); }
     function scatter() { for (const b of birds) { const rx = b.x - CX, ry = b.y - CY, r = Math.hypot(rx, ry) || 1; b.vx += (rx / r) * 2.2; b.vy += (ry / r) * 2.2; b.boost = 2; } }
+    function skyDraw(t, moving) {
+      const g = sky2d, s = cT.s; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      if (flockA > 0.01) { g.fillStyle = skyCol;
+        for (const b of birds) { const k = b.k * s, c = Math.cos(b.hd) * k, sn = Math.sin(b.hd) * k, x = cT.x + b.x * s, y = cT.y + b.y * s;
+          g.globalAlpha = b.op * flockA; g.setTransform(c, sn, -sn, c, x, y); g.fill(BODY);
+          g.setTransform(c, sn, -sn * b.wl, c * b.wl, x, y); g.fill(WING); g.setTransform(c, sn, -sn * b.wr, c * b.wr, x, y); g.fill(WING); } }
+      if (!moving) { g.globalAlpha = 1; return; }
+      g.setTransform(s, 0, 0, s, cT.x, cT.y);
+      // the common moves: dots that travel out from you, one gap (17) every second and a half
+      const r0 = RD * big, off = (t / 1500 % 1) * 17; g.fillStyle = "#1b1d1c";
+      for (const nd of nodes.values()) { nd.ta += ((nd.tr ? 1 : 0) - nd.ta) * 0.12; const c = nd.cur, r1 = c.r - 35 * c.s; if (nd.ta < 0.01 || !(r1 > r0 + 2)) continue;
+        const ca = Math.cos(c.a), sa = Math.sin(c.a); g.globalAlpha = 0.42 * nd.ta * c.o; g.beginPath();
+        for (let d = r0 + off; d <= r1; d += 17) { g.moveTo(CX + d * ca + 2.25, CY + d * sa); g.arc(CX + d * ca, CY + d * sa, 2.25, 0, TAU); }
+        g.fill(); }
+      // the middle breathes: a ring that grows out from you and fades, every 4.2 seconds
+      if (FX.breath) { const k = (t % 4200) / 2940; if (k < 1) { const e = 1 - Math.pow(1 - k, 3.4), z = big * (1 + 0.75 * e);
+        g.globalAlpha = 0.26 * (1 - e); g.strokeStyle = "#1b1d1c"; g.lineWidth = 1.5 * z; g.beginPath(); g.arc(CX, CY, 36 * z, 0, TAU); g.stroke(); } }
+      g.globalAlpha = 1;
+    }
     function sky(t) {
-      skyRaf = 0; if (!flying()) return;
+      skyRaf = 0; if (!flying()) { rest(); return; }
       const dt = skyT ? Math.min(2.5, (t - skyT) / 16.7) : 1; skyT = t;
-      for (const b of birds) {
+      if (++skyN % 30 === 0) skyBox();   // the stage may have changed size or place
+      flockA += ((FX.flock ? 1 : 0) - flockA) * Math.min(1, 0.09 * dt);
+      // the jobs drift a little where they stand, each at its own pace: ten small steps a second are enough for so slow a movement
+      if (skyN % 6 === 0) { if (FX.float) { floated = true; for (const nd of nodes.values()) { const f = nd.fl, u = (1 - Math.cos(TAU * (t / 1000 + f.p) / f.d)) / 2; nd.core.style.translate = `${(f.x * u).toFixed(2)}px ${(f.y * u).toFixed(2)}px`; } } else unfloat(); }
+      if (flockA > 0.01) for (const b of birds) {
         let ax = 0, ay = 0, cx = 0, cy = 0, mx = 0, my = 0, n = 0;
         for (const o of birds) { if (o === b) continue; const dx = o.x - b.x, dy = o.y - b.y, d2 = dx * dx + dy * dy;
           if (d2 < 1600) { ax -= dx / (d2 + 60) * 1.4; ay -= dy / (d2 + 60) * 1.4; }    // keep apart
@@ -1410,9 +1436,9 @@ html.kc-glass:has(#kc-map.is-paused) .app.ui::before { animation-play-state: pau
         b.fl -= dt; if (b.fl <= 0) { b.glide = !b.glide && b.boost < 0.6; b.fl = b.glide ? 28 + Math.random() * 80 : 45 + Math.random() * 130; }
         b.amp += ((b.glide ? 0 : 1) - b.amp) * 0.09 * dt; b.ph += b.beat * (1 + 0.35 * Math.min(2, b.boost)) * dt;
         const span = 1 - b.amp * 0.6 * (1 - Math.abs(Math.cos(b.ph))), bank = Math.max(-0.42, Math.min(0.42, b.turn * 11));
-        b.wl.setAttribute("transform", `scale(1 ${(span * (1 + bank)).toFixed(2)})`); b.wr.setAttribute("transform", `scale(1 ${(-span * (1 - bank)).toFixed(2)})`);
-        b.el.setAttribute("transform", `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${(hd * 57.296).toFixed(1)}) scale(${b.k.toFixed(2)})`);
+        b.wl = span * (1 + bank); b.wr = -span * (1 - bank);
       }
+      skyDraw(t, true);
       skyRaf = requestAnimationFrame(sky);
     }
 
@@ -1500,7 +1526,7 @@ html.kc-glass:has(#kc-map.is-paused) .app.ui::before { animation-play-state: pau
           // a new occupation unfolds from you; a job that only now makes the list comes in from further out
           nd.cur = restart ? { a: t.a, r: 0, o: 0, s: 0.5 * big, v: 0, ly } : { a: t.a, r: t.r + 70, o: 0, s: big, v: m.score, ly }; }
         nd.g.setAttribute("class", `occ o-${outlook(m.b)}${id === S.sel ? " is-sel" : ""}${id === S.hover ? " is-hover" : ""}${m.need.length ? " is-need" : ""}${m.goal ? " is-goal" : ""}${m.fresh ? " is-new" : ""}`);
-        nd.sp.setAttribute("class", "sp" + (m.trans ? " is-trans" : ""));
+        nd.sp.setAttribute("class", "sp" + (m.trans ? " is-trans" : "")); nd.tr = Boolean(m.trans);
         { const mine = new Set(m.have.map(x => x.skillId)), out = burst ? added.filter(x => mine.has(x)).slice(0, 3) : [], wait = new Map(out.map((x, j) => [x, 430 + j * 90]));
           seeds(nd, m, fresh || restart || still, wait);
           if (burst) { out.forEach((x, j) => pulse(nd, j, false)); gone.filter(x => nd.kd.has(x)).slice(0, 3 - out.length).forEach((x, j) => pulse(nd, out.length + j, true)); } }
