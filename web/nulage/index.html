@@ -1048,7 +1048,8 @@ html.kc-glass:has(#kc-map.is-paused) .app.ui::before { animation-play-state: pau
   // the map's motion comes in parts that can be switched off one by one, to compare: ?fx=dots,shoot,aim,pulse,link,flock,float,breath
   // (level in place of dots) keeps only the ones named (?fx=0 none), and Shift+L opens a small panel with a switch for each
   const FILLS = ["segs", "ticks", "hex", "dots", "level"];  // ways to show a job's skills in its circle: one at a time (?fyll=segs, ?fyll=tom for none)
-  const FX = { segs: true, ticks: false, hex: false, dots: false, level: false, shoot: true, aim: true, pulse: true, link: true, flock: true, float: true, breath: true };
+  // the flock is off for now (David, 14 Dec 2026): it is still there, behind its switch in the panel and with ?fx=…,flock
+  const FX = { segs: true, ticks: false, hex: false, dots: false, level: false, shoot: true, aim: true, pulse: true, link: true, flock: false, float: true, breath: true };
   { const q = new URLSearchParams(location.search).get("fx"); if (q !== null) for (const k in FX) FX[k] = q.split(",").includes(k);
     const f = new URLSearchParams(location.search).get("fyll") ?? (window.KC_FYLL || null); if (f !== null) for (const k of FILLS) FX[k] = k === f; }
   const fillNow = () => FILLS.find(k => FX[k]) || "";
