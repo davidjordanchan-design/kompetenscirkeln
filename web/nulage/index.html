@@ -1183,11 +1183,19 @@ html.kc-glass:has(#kc-map.is-paused) .app.ui::before { animation-play-state: pau
   // a long job name goes on two lines, broken after a slash, a space or a hyphen
   const SUFFIX = /(utvecklare|arkitekt|tekniker|ingenjör|analytiker|administratör|förvaltare|specialist|ansvarig|designer|konsult|strateg|samordnare|testare|programmerare|ledare|chef|säljare|sjuksköterska|sköterska|assistent|biträde|arbetare|handläggare|montör|operatör|förare|lärare|läkare|mekaniker|reparatör|inspektör|rådgivare|vårdare|terapeut|pedagog|kommunikatör|planerare|ekonom|sekreterare|elektriker|förmedlare|utredare|vägledare|maskinist|personal)$/;
   function splitName(label, n = 19) {
+    // a name that would be cut gets a second try: a first line that fills the row exactly ("Charkuteriarbetare," + "butik"), or a long
+    // first word divided before its last part ("Verksamhets-" + "utvecklare IT"). It is used when it cuts less of the name
+    const a = splitOnce(label, n, 0), cut = l => l.filter(x => x.endsWith("…")).length; if (!cut(a)) return a;
+    const b = splitOnce(label, n, 1); return cut(b) < cut(a) || b.length > a.length ? b : a;
+  }
+  function splitOnce(label, n, more) {
     if (label.length <= n - 1) return [label];
     const sl = label.indexOf("/") + 1;  // a name in two halves breaks at the slash, even when the first half runs a little long
-    let i = sl > 3 && sl <= n + 3 ? sl : [label.lastIndexOf(" ", n - 1) + 1, label.lastIndexOf("-", n - 2) + 1].find(k => k > 3 && k <= n);
+    let i = sl > 3 && sl <= n + 3 ? sl : [label.lastIndexOf(" ", n - 1 + more) + 1, label.lastIndexOf("-", n - 2) + 1].find(k => k > 3 && k <= n + more);
     if (!i && sl > 3) return [trunc(label.slice(0, sl - 1), n) + (sl - 1 <= n ? "/" : ""), trunc(label.slice(sl), n)];  // two long halves: each on its own line
-    if (!i) { const m = label.match(SUFFIX); if (m && m.index > 3) return [trunc(label.slice(0, m.index) + "-", n), m[0]]; return [trunc(label, n)]; }
+    if (!i) { const m = label.match(SUFFIX); if (m && m.index > 3) return [trunc(label.slice(0, m.index) + "-", n), m[0]];
+      const w = more ? label.split(" ")[0].replace(/,$/, "") : "", k = w ? w.match(SUFFIX) : null; if (k && k.index > 3 && k.index < n) return [label.slice(0, k.index) + "-", trunc(label.slice(k.index), n)];
+      return [trunc(label, n)]; }
     return [label.slice(0, i).trim(), trunc(label.slice(i).trim(), n)];
   }
   // text and dots are drawn larger when the map is shown small, so a name is never under about 11 px on screen
@@ -1492,7 +1500,11 @@ html.kc-glass:has(#kc-map.is-paused) .app.ui::before { animation-play-state: pau
       }
       for (const [p, rg] of rings) if (!want.has(p)) go(rg, { r: n ? clampR(rAt(p / 100)) : rg.cur.r, o: 0 }, 500, 0, () => { rg.g.remove(); if (rings.get(p) === rg) rings.delete(p); });
 
-      const tgt = top.map((m, i) => { const a = angs[i], r = rAt(m.score); return { m, a, r, x: CX + r * Math.cos(a), y: CY + r * Math.sin(a), side: Math.cos(a) > -0.02 ? 1 : -1 }; });
+      // the legend lies over the picture's lower edge (--kc-ob, see overlap()). A job far away in a lower place, as a goal or a step on the
+      // way can be, would end up in under it: such a job stops just above the legend, and so does its name (low, in the loop below)
+      const bodyEl = live && !mob ? svg.closest(".kc__body") : null, ctm = bodyEl ? svg.getScreenCTM() : null;
+      const low = Math.min(854, 858 - (ctm && ctm.d ? (parseFloat(bodyEl.style.getPropertyValue("--kc-ob")) || 0) / ctm.d : 0));
+      const tgt = top.map((m, i) => { const a = angs[i], sn = Math.sin(a), r = sn > 0.3 && low < 854 ? Math.min(rAt(m.score), Math.max(sc.rIn, (low - 46 * big - CY) / sn)) : rAt(m.score); return { m, a, r, x: CX + r * Math.cos(a), y: CY + r * Math.sin(a), side: Math.cos(a) > -0.02 ? 1 : -1 }; });
       const hit = (A, B) => A[0] < B[2] && B[0] < A[2] && A[1] < B[3] && B[1] < A[3];
       // does the line from you to a job cross a box? A name on another job's line hides the stones on it when that job is chosen
       const cuts = (b, x, y) => { let t0 = 0, t1 = 1; const dx = x - CX, dy = y - CY;
@@ -1515,8 +1527,8 @@ html.kc-glass:has(#kc-map.is-paused) .app.ui::before { animation-play-state: pau
           let least = Infinity, box;
           for (const [sd, d] of [[1, 0], [1, -12], [1, 12], [1, -24], [1, 24], [-1, 0], [-1, -12], [-1, 12], [-1, -24], [-1, 24], [1, -36], [1, 36], [-1, -36], [-1, 36]]) {
             const dy = d * fs, x0 = sd * t.side > 0 ? t.x + lx : t.x - lx - w, b = [x0 - 4, t.y + dy + y1 - 16 * fs, x0 + w + 4, t.y + dy + yEnd + 27 * fs];
-            let c = (b[1] < 6 || b[3] > 854 ? 2 : 0) + (b[0] < 4 || b[2] > 1096 ? 2 : 0); dots.forEach((d, j) => { if (j !== i && hit(b, d)) c++; }); taken.forEach(o => { if (hit(b, o)) c++; });
-            tgt.forEach((o, j) => { if (j !== i && cuts(b, o.x, o.y)) c += 0.5; });  // half a fault: better than covering a job or a name, worse than a free spot
+            let c = (b[1] < 6 || b[3] > low ? 2 : 0) + (b[0] < 4 || b[2] > 1096 ? 2 : 0); dots.forEach((d, j) => { if (j !== i && hit(b, d)) c++; }); taken.forEach(o => { if (hit(b, o)) c++; });
+            tgt.forEach((o, j) => { if (cuts(b, o.x, o.y)) c += j === i ? 0.75 : 0.5; });  // half a fault: better than covering a job or a name, worse than a free spot. The job's own line counts a little more: a name on the inner side would lie on its own course
             if (c < least) { least = c; ly = dy; side = sd * t.side; box = b; } if (!c) break;
           }
           taken.push(box);
@@ -1755,9 +1767,11 @@ html.kc-glass:has(#kc-map.is-paused) .app.ui::before { animation-play-state: pau
     const key = Math.max(0, t).toFixed(1) + "px " + Math.max(0, b).toFixed(1) + "px"; if (key === ovKey) return; ovKey = key;
     body.style.setProperty("--kc-ot", key.split(" ")[0]); body.style.setProperty("--kc-ob", key.split(" ")[1]);
     try { orbit.fly(); } catch (e) { /* the map is not made yet */ } };
+  // where an element lies on the page without what moves it for the moment: the row is measured while it still slides into place
+  const offY = el => { let y = 0; for (let e = el; e; e = e.offsetParent) y += e.offsetTop + (e !== el ? e.clientTop : 0); return y; };
   const fitRow = () => { const app = $("app"), body = $("kc-body"); app.classList.toggle("kc-under", UNDER); if (body.hidden) return;
     let key = "sida";
-    if (under()) { const top = body.getBoundingClientRect().top - app.getBoundingClientRect().top, row = Math.max(420, Math.max(600, innerHeight - 24) - top) + "px"; body.style.setProperty("--kc-row", row); key = row + "|" + innerWidth + "|" + STOR; }
+    if (under()) { const top = offY(body) - offY(app), row = Math.max(420, Math.max(600, innerHeight - 24) - top) + "px"; body.style.setProperty("--kc-row", row); key = row + "|" + innerWidth + "|" + STOR; }
     overlap();
     // the room beside the map changed (a window resized, the row of skills grew, the layout switched): the side card is fitted again
     if (key !== fitKey) { const first = fitKey === null; fitKey = key; if (!first && !drawing) requestAnimationFrame(() => { if (step === 3 && S.me) drawCard(); }); } };
@@ -1803,7 +1817,8 @@ html.kc-glass:has(#kc-map.is-paused) .app.ui::before { animation-play-state: pau
     emptyTitle: () => S.me === NONE ? "Vanligt i olika yrkesområden. Skriv för att söka bland alla kompetenser." : "Väger tungt i ditt yrkes profil och är inte markerade",
     empty: () => { const me = occs.get(S.me); if (!me) return []; return (S.me === NONE ? common() : DS.occSkills[me.id] || DS.groupSkills[me.groupId] || []).filter(x => !S.mine.has(x.skillId)).slice(0, 8).map(x => skillItems.find(it => it.id === x.skillId)).filter(Boolean); },
     meta: it => S.mine.has(it.id) ? "Du har den redan" : myShare(it.id) ? (EXACT ? `Vikt ${pct(myShare(it.id))} % i ditt yrkes profil` : "Finns i ditt yrkes profil") : it.used ? `Vanlig i ${num(it.used)} yrke${it.used > 1 ? "n" : ""}` : "Inte bland de vanligaste i något yrke",
-    onPick: it => { $("kc-add").value = ""; change(() => S.mine.add(it.id), short(it.id), it.id); if (step !== 3) skillFind.draw(); } });  // on the map the list closes, so it does not cover what the addition changed
+    onPick: it => { $("kc-add").value = ""; if (S.mine.has(it.id)) return;  // already ticked: nothing changes, and the line above the map must not say that something did
+      change(() => S.mine.add(it.id), short(it.id), it.id); if (step !== 3) skillFind.draw(); } });  // on the map the list closes, so it does not cover what the addition changed
   const others = () => occItems.filter(it => it.id !== S.me && !S.also.includes(it.id) && !S.goals.includes(it.id));
   const alsoFind = Finder({ clear: true, ...occOpts, items: others, input: $("kc-also"), list: $("kc-also-list"),
     emptyTitle: "Vanligast i annonserna. Skriv för att söka bland alla yrken.", empty: () => popular.filter(it => it.id !== S.me && !S.also.includes(it.id)).slice(0, 6),
@@ -1976,7 +1991,7 @@ html.kc-glass:has(#kc-map.is-paused) .app.ui::before { animation-play-state: pau
       m.self ? null : m.step && S.step && occs.get(S.step.to) ? ["Varför här", `Steg på vägen mot <button type="button" class="kc__textbtn" data-sel="${S.step.to}">${esc(occs.get(S.step.to).label)}</button>`] : !m.fresh && why(m) === WHY0 ? null : ["Varför här", `${m.fresh ? `<em class="kc__tag">nytt</em>` : ""}${esc(why(m))}${m.fresh && freshWhy ? `<small>Kom in när du lade till ${esc(freshWhy)}</small>` : ""}`]].filter(Boolean);
     const inList = new Set((missFar.length && missNear.length ? [...missNear.slice(0, nNear), ...missFar.slice(0, 7 - nNear)] : m.miss.slice(0, 7)).map(x => x.skillId)), pvList = m.miss.filter(x => inList.has(x.skillId));
     shownMiss = pvList.length; const U = under(), key2 = facts.filter(f => f[0] === "Jobbmöjligheter" || f[0] === "Lön");
-    const formal = m.formal.map(id => esc(short(id))).join(", "), pip = `<i class="kc__pip" aria-hidden="true"></i>`, care = [];
+    const formal = m.formal.map(id => esc(short(id))).join(", ").replace(/, ([^,]*)$/, " och $1"), pip = `<i class="kc__pip" aria-hidden="true"></i>`, care = [];
     if (!m.self && lv && lvMe && lv > lvMe) care.push(`<li>${pip}<span>Kräver vanligen <b>${LEVEL_T[lv]}</b>. Din yrkesgrupp: ${LEVEL_T[lvMe]}.</span></li>`);
     if (m.formal.length) care.push(`<li data-formal>${pip}<span><b>${formal}</b> ${m.self ? "nämns ofta för ditt yrke och är inte markerat hos dig." : "nämns ofta som krav."}</span></li>`);
     if (farB.length) care.push(`<li><i class="kc__stone kc__stone--far" aria-hidden="true"></i><span>${once(farB).length > 3 ? `${once(farB).slice(0, 2).map(b => `<b>${esc(short(b.skillId))}</b>`).join(", ")} och ${once(farB).length - 2} till` : list(farB)} är ${farB.length > 1 ? "nya områden" : "ett nytt område"} för dig.</span></li>`);
